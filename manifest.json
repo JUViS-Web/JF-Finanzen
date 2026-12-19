@@ -1,0 +1,10 @@
+{
+  "name": "JF Finanzen",
+  "short_name": "JF Finanzen",
+  "description": "Finanzverwaltung für Jugendfeuerwehren",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#344f68",
+  "lang": "de"
+}
