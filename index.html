@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263b52">
+  <meta name="description" content="JF Finanzen – Finanzverwaltung für Jugendfeuerwehren">
+  <title>JF Finanzen</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="JF Finanzen Startseite">
+        <span class="brand-mark">JF</span>
+        <span><strong>JF Finanzen</strong><small>Finanzverwaltung</small></span>
+      </a>
+      <div class="topbar-meta"><span class="connection-dot"></span><span>Lokale Vorschau</span><button class="icon-button" id="themeToggle" aria-label="Darstellung wechseln" title="Darstellung wechseln">◐</button></div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="org-switch"><span class="org-avatar">JF</span><span><strong>Jugendfeuerwehr</strong><small>Organisation auswählen</small></span><span class="chevron">⌄</span></div>
+        <p class="nav-caption">ARBEITSBEREICH</p>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <button class="nav-item active" data-page="dashboard"><span>▦</span> Übersicht</button>
+          <button class="nav-item" data-page="bookings"><span>⇄</span> Buchungen</button>
+          <button class="nav-item" data-page="accounts"><span>▤</span> Konten</button>
+          <button class="nav-item" data-page="receipts"><span>▧</span> Belege</button>
+          <button class="nav-item" data-page="budgets"><span>▥</span> Haushaltsplanung</button>
+          <button class="nav-item" data-page="events"><span>⚑</span> Veranstaltungen</button>
+          <button class="nav-item" data-page="donations"><span>♡</span> Spenden</button>
+          <button class="nav-item" data-page="audits"><span>✓</span> Kassenprüfung</button>
+          <button class="nav-item" data-page="reports"><span>▧</span> Auswertungen</button>
+        </nav>
+        <div class="sidebar-bottom"><button class="nav-item" data-page="settings"><span>⚙</span> Einstellungen</button><div class="user-chip"><span class="user-avatar">AD</span><span><strong>Angemeldet</strong><small>JF-Verwaltung</small></span></div></div>
+      </aside>
+      <main class="content" id="mainContent">
+        <div class="page-heading"><div><p class="eyebrow">FINANZÜBERSICHT</p><h1>Übersicht</h1><p class="muted">Die wichtigsten Finanzkennzahlen auf einen Blick.</p></div><button class="primary-button" id="newBooking">＋ Neue Buchung</button></div>
+        <section class="summary-grid">
+          <article class="metric-card"><span class="metric-label">Gesamtvermögen</span><strong class="metric-value">— €</strong><span class="metric-note">Noch keine Konten eingerichtet</span></article>
+          <article class="metric-card"><span class="metric-label">Einnahmen</span><strong class="metric-value positive">— €</strong><span class="metric-note">Aktuelles Geschäftsjahr</span></article>
+          <article class="metric-card"><span class="metric-label">Ausgaben</span><strong class="metric-value">— €</strong><span class="metric-note">Aktuelles Geschäftsjahr</span></article>
+          <article class="metric-card"><span class="metric-label">Offene Entwürfe</span><strong class="metric-value">0</strong><span class="metric-note">Warten auf Bearbeitung</span></article>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Letzte Buchungen</h2><p class="muted">Neueste Vorgänge im Kassenbuch</p></div><button class="text-button" data-page="bookings">Alle Buchungen anzeigen →</button></div>
+          <div class="empty-state"><span class="empty-icon">▤</span><strong>Noch keine Buchungen vorhanden</strong><p>Lege zunächst ein Konto an. Danach kannst du Einnahmen und Ausgaben erfassen.</p><button class="secondary-button" data-page="accounts">Konten einrichten</button></div>
+        </section>
+        <section class="panel setup-panel"><div><p class="eyebrow">ERSTE SCHRITTE</p><h2>JF Finanzen einrichten</h2><p class="muted">Vor dem produktiven Einsatz werden Organisation, Geschäftsjahr, Konten und Berechtigungen eingerichtet.</p></div><div class="setup-steps"><span><b>01</b> Organisation verbinden</span><span><b>02</b> Geschäftsjahr festlegen</span><span><b>03</b> Konten und Anfangsbestände erfassen</span></div></section>
+        <footer>JF Finanzen <span>•</span> Vorschau – Daten werden noch nicht gespeichert</footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="bookingDialog" class="modal"><form method="dialog"><div class="modal-head"><div><p class="eyebrow">BUCHHALTUNG</p><h2>Neue Buchung</h2></div><button class="icon-button" aria-label="Schließen">×</button></div><p class="muted">Die Buchungserfassung wird im nächsten Entwicklungsschritt angebunden.</p><div class="modal-actions"><button class="secondary-button">Schließen</button></div></form></dialog>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
