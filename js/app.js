@@ -17,6 +17,8 @@ function showAuthGate(state) {
   };
   main.innerHTML = `<section class="panel auth-gate"><div class="empty-state"><span class="empty-icon">⌑</span><strong>Zugriff auf JF Finanzen</strong><p>${messages[state.status] || messages.error}</p><a class="primary-button auth-link" href="https://juvis-web.github.io/JF-Digital/">Zu JF Manager wechseln</a></div></section>`;
   navButtons.forEach(button => button.disabled = true);
+  document.querySelector(".topbar-meta span:last-of-type").textContent = "Nicht angemeldet";
+  document.querySelector(".connection-dot").style.background = "#c08a36";
 }
 
 function showPage(page){
@@ -26,7 +28,6 @@ function showPage(page){
   wireActions();
 }
 function wireActions(){
-  document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
   document.querySelector("#newBooking")?.addEventListener("click",()=>document.querySelector("#bookingDialog")?.showModal());
 }
 
@@ -42,7 +43,7 @@ if (authState.status !== "authorized") {
   document.querySelector(".connection-dot").style.background = "#23845b";
   navButtons.forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
   document.querySelector("#themeToggle")?.addEventListener("click",()=>document.body.classList.toggle("dark"));
-  document.querySelector("#newBooking")?.addEventListener("click",()=>document.querySelector("#bookingDialog")?.showModal());
+  wireActions();
 }
-
+window.addEventListener("jff:auth-changed", event => showAuthGate(event.detail));
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
