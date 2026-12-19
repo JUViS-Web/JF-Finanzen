@@ -1,4 +1,5 @@
 import { authReady } from "./auth.js";
+import { renderAccounts } from "./modules/accounts.js";
 
 const navButtons = [...document.querySelectorAll("[data-page]")];
 const main = document.querySelector("#mainContent");
@@ -21,8 +22,9 @@ function showAuthGate(state) {
   document.querySelector(".connection-dot").style.background = "#c08a36";
 }
 
-function showPage(page){
+async function showPage(page){
   navButtons.forEach(button=>button.classList.toggle("active",button.dataset.page===page));
+  if(page==="accounts"){ await renderAccounts(main, window.JFF_AUTH_STATE); return; }
   if(page==="dashboard"){main.innerHTML=defaultView;wireActions();return;}
   main.innerHTML = `<div class="page-heading"><div><p class="eyebrow">JF FINANZEN</p><h1>${titles[page]||"Übersicht"}</h1><p class="muted">Dieser Arbeitsbereich wird schrittweise umgesetzt.</p></div>${page==="bookings"?'<button class="primary-button" id="newBooking">＋ Neue Buchung</button>':""}</div><section class="panel"><div class="empty-state"><span class="empty-icon">▤</span><strong>${titles[page]||"Bereich"}</strong><p>Die Oberfläche ist vorbereitet. Datenbankanbindung und Funktionen folgen in den nächsten Entwicklungsschritten.</p></div></section><footer>JF Finanzen <span>•</span> Entwicklungsstand</footer>`;
   wireActions();
