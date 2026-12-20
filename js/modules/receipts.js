@@ -117,12 +117,13 @@ export async function renderReceipts(main, authState) {
     if(openButton){
       const doc=documents.find(item=>item.id===openButton.dataset.openReceipt);
       if(!doc)return;
+      const previewWindow=window.open("about:blank","_blank");
+      if(!previewWindow){feedback.textContent="Der Browser hat das neue Fenster blockiert. Erlaube Pop-ups für JF Finanzen und versuche es erneut.";return;}
       openButton.disabled=true;openButton.textContent="Wird geöffnet …";
       const {data,error}=await supabase.storage.from(BUCKET).createSignedUrl(doc.storage_path,300);
       openButton.disabled=false;openButton.textContent="Öffnen";
-      if(error){feedback.textContent="Der Beleg konnte nicht geöffnet werden: "+error.message;return;}
-      const link=document.createElement("a");
-      link.href=data.signedUrl;link.target="_blank";link.rel="noopener noreferrer";link.click();
+      if(error){previewWindow.close();feedback.textContent="Der Beleg konnte nicht geöffnet werden: "+error.message;return;}
+      previewWindow.location.href=data.signedUrl;
       return;
     }
     if(deleteButton){
