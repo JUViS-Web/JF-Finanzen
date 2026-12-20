@@ -356,3 +356,9 @@ html,body{width:100%;min-width:320px;max-width:100%;overflow-x:hidden}
   body.printing-report .report-print-area tr{page-break-inside:avoid!important;break-inside:avoid!important}
   @page{size:A4;margin:0}
 }
+
+/* Official JF Finanzen brand */
+.brand-logo{display:block;width:42px;height:42px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+.login-brand-logo{display:block;width:min(240px,72vw);height:auto;max-height:160px;object-fit:contain;margin:0 auto 24px}
+.report-cover-logo{display:block;width:min(105mm,72%);height:auto;max-height:92mm;object-fit:contain;margin:0 auto 15mm}
+@media print{.report-cover-logo{max-height:92mm}}
