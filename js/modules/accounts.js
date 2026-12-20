@@ -50,6 +50,8 @@ export async function renderAccounts(main,authState){
     form.elements.name.value=account.name;
     form.elements.account_type.value=account.account_type;
     form.elements.description.value=account.description||"";
+    form.elements.opening_balance.disabled=true;
+    form.elements.opening_balance_date.disabled=true;
     main.querySelector("#accountDialogTitle").textContent="Konto bearbeiten";
     main.querySelector("#openingFields").hidden=true;
     main.querySelector("#accountError").textContent="";
