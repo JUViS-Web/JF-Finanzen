@@ -266,3 +266,48 @@ body.dark .login-mark{background:#58738d}
   body.printing-report .report-print-area .report-print-note{margin-top:20px;font-size:8pt}
   body.printing-report .audit-print-area,body.printing-report .donation-print-area,body.printing-report .event-print-only{display:none!important}
 }
+/* Einheitliches Button-System */
+button.primary-button,button.secondary-button,button.text-button,button.icon-button,button.logout-button,button.table-action{
+  min-height:34px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-family:inherit;font-weight:650;line-height:1.2;transition:background .15s ease,border-color .15s ease,color .15s ease,opacity .15s ease;
+}
+button.primary-button{padding:9px 15px;border:1px solid #344f68;border-radius:8px;background:#344f68;color:#fff;font-size:12px}
+button.primary-button:hover{background:#293f55;border-color:#293f55}
+button.secondary-button{padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:12px}
+button.secondary-button:hover{background:var(--accent-soft);border-color:var(--accent)}
+button.text-button{min-height:30px;padding:5px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--accent);font-size:11px}
+button.text-button:hover,button.table-action:hover{background:var(--accent-soft)}
+button.icon-button{width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:17px}
+button.logout-button{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:11px}
+button.table-action{min-height:28px;padding:5px 9px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--accent);font-size:10px}
+button.danger-action{color:#b34c4c}
+button.primary-button.danger-action{background:#a94444;border-color:#a94444;color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary-button:active,button.secondary-button:active{transform:translateY(1px)}
+body.dark button.primary-button{background:#58738d;border-color:#58738d;color:#fff}
+body.dark button.primary-button:hover{background:#6888a5;border-color:#6888a5}
+body.dark button.secondary-button{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+/* Deckblatt der PDF-Auswertung */
+.report-cover{min-height:255mm;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:18mm 15mm 14mm;background:#f2f5f8;color:#202b38;page-break-after:always;break-after:page}
+.report-cover-brand{display:flex;align-items:center;gap:12px}
+.report-cover-mark{width:48px;height:48px;display:grid;place-items:center;background:#344f68;color:#fff;border-radius:12px;font-size:17px;font-weight:800}
+.report-cover-brand strong,.report-cover-brand small{display:block}
+.report-cover-brand strong{font-size:13px;letter-spacing:1.5px}
+.report-cover-brand small{font-size:8px;letter-spacing:1.6px;color:#718096;margin-top:4px}
+.report-cover-main{margin-top:30mm}
+.report-cover-kicker{font-size:9px;letter-spacing:2.5px;font-weight:750;color:#60758a}
+.report-cover-main h1{font-size:34pt;letter-spacing:-1.3px;margin:12px 0}
+.report-cover-org{font-size:17pt;font-weight:650;margin:0}
+.report-cover-rule{height:3px;width:62px;background:#c65b43;margin:20px 0 25px}
+.report-cover-period span,.report-cover-facts span{display:block;font-size:8px;letter-spacing:1.5px;color:#718096;font-weight:750;margin-bottom:8px}
+.report-cover-period strong{font-size:15pt}
+.report-cover-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24mm}
+.report-cover-facts>div{padding:12px 10px;border:1px solid #d5dce4;background:#fff}
+.report-cover-facts strong{font-size:13pt;font-weight:750}
+.report-cover-footer{display:flex;justify-content:space-between;border-top:1px solid #d5dce4;padding-top:10px;color:#718096;font-size:8px}
+.report-print-content{display:block}
+@media print{
+ body.printing-report .report-cover{display:flex!important;min-height:255mm!important;height:255mm!important;box-sizing:border-box!important}
+ body.printing-report .report-print-content{display:block!important;position:static!important}
+}
