@@ -72,14 +72,15 @@ document.querySelector("#confirmLogout").addEventListener("click",async event=>{
   const button=event.currentTarget;
   button.disabled=true;
   button.textContent="Wird abgemeldet …";
+  document.querySelector("#logoutError").textContent="";
   const {error}=await supabase.auth.signOut();
   button.disabled=false;
   button.textContent="Jetzt abmelden";
-  document.querySelector("#logoutDialog").close();
   if(error) {
-    alert("Abmeldung fehlgeschlagen: "+error.message);
+    document.querySelector("#logoutError").textContent="Abmeldung fehlgeschlagen: "+error.message;
     return;
   }
+  document.querySelector("#logoutDialog").close();
   showAuthGate({status:"signed_out"});
 });
 
