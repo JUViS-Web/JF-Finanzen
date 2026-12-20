@@ -129,6 +129,7 @@ export async function renderAudits(main,authState){
     main.querySelector("#saveAudit").textContent="Prüfung speichern";
     main.querySelector("#auditError").textContent="";
     dialog.showModal();
+    previewBalance();
     form.elements.account_id.addEventListener("change",previewBalance,{once:true});
     form.elements.period_end.addEventListener("change",previewBalance,{once:true});
   }
