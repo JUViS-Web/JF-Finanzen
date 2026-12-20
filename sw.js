@@ -1,5 +1,5 @@
-const CACHE_NAME = "jf-finanzen-shell-v13";
-const ASSETS = ["./","./index.html","./css/style.css","./js/app.js","./js/auth.js","./js/config.js","./js/modules/accounts.js","./js/modules/dashboard.js","./js/modules/bookings.js","./js/modules/receipts.js","./js/modules/budgets.js","./js/modules/events.js","./manifest.json"];
+const CACHE_NAME = "jf-finanzen-shell-v14";
+const ASSETS = ["./","./index.html","./css/style.css","./js/app.js","./js/auth.js","./js/config.js","./js/modules/accounts.js","./js/modules/dashboard.js","./js/modules/bookings.js","./js/modules/receipts.js","./js/modules/budgets.js","./js/modules/events.js","./js/modules/donations.js","./manifest.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
