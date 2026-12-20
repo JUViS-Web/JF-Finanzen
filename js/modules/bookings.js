@@ -150,6 +150,8 @@ export async function renderBookings(main,authState,action=null){
     if(!values.description.trim()){errorEl.textContent="Bitte gib eine Beschreibung ein.";return;}
     const year=data.years.find(y=>y.id===selectedYearId);
     if(!year||year.status!=="open"){errorEl.textContent="Das ausgewählte Geschäftsjahr ist nicht geöffnet. Wähle ein offenes Geschäftsjahr.";return;}
+    if(values.booking_date<year.start_date||values.booking_date>year.end_date){errorEl.textContent="Das Buchungsdatum muss innerhalb des ausgewählten Geschäftsjahres liegen.";return;}
+    if(!data.accounts.some(a=>a.id===values.account_id&&a.is_active)){errorEl.textContent="Das ausgewählte Konto ist nicht aktiv. Bitte wähle ein aktives Konto.";return;}
     const finalStatus=status==="draft"?"draft":(data.requireSecondApproval?"pending_approval":"booked");
     const payload={
       organization_id:authState.organization.id,
