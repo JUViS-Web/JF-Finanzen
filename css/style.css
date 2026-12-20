@@ -311,3 +311,48 @@ body.dark button.secondary-button{background:var(--surface-2);border-color:var(-
  body.printing-report .report-cover{display:flex!important;min-height:255mm!important;height:255mm!important;box-sizing:border-box!important}
  body.printing-report .report-print-content{display:block!important;position:static!important}
 }
+
+
+/* Mobile viewport and settings refinements */
+html,body{width:100%;min-width:320px;max-width:100%;overflow-x:hidden}
+.app-shell,.topbar,.workspace,.content{width:100%;min-width:0;max-width:100%}
+.workspace{min-width:0}
+.content{min-width:0}
+@media(max-width:700px){
+  .topbar{width:100%;min-width:0}
+  .workspace{width:100%;display:block}
+  .content{width:100%;max-width:100%;padding:22px 15px 24px;margin:0}
+  .page-heading{width:100%;min-width:0}
+  .report-heading-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .report-heading-actions button{min-width:0;white-space:nowrap}
+  .report-filter-panel{width:100%;min-width:0}
+  .report-filter-grid{grid-template-columns:minmax(0,1fr)}
+  .report-filter-grid label,.report-filter-grid input,.report-filter-grid select{width:100%;min-width:0}
+  .report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-month-row{grid-template-columns:minmax(0,1fr);min-width:0}
+  .report-month-bars{width:100%;min-width:0}
+  .report-bar-line{grid-template-columns:58px minmax(0,1fr) 88px}
+  .report-two-columns{grid-template-columns:minmax(0,1fr)}
+}
+.settings-section{margin-bottom:18px}
+.settings-section .panel-heading{gap:14px;align-items:flex-start}
+.settings-table{min-width:720px}
+.settings-check,.settings-toggle{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;margin:16px 0}
+.settings-check input,.settings-toggle input{width:18px;height:18px;flex:0 0 auto}
+.settings-toggle{justify-content:space-between;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.settings-toggle span{display:block;max-width:650px}
+.settings-toggle strong,.settings-toggle small{display:block}
+.settings-toggle small{font-size:11px;line-height:1.6;color:var(--muted);font-weight:400;margin-top:5px}
+.settings-hint{margin-top:12px}
+@media(max-width:650px){.settings-section .panel-heading{flex-direction:column}.settings-section .panel-heading button{width:100%}.settings-toggle{align-items:flex-start}.settings-toggle input{margin-top:3px}}
+@media print{
+  body.printing-report{margin:0!important;background:#fff!important}
+  body.printing-report> :not(#reportPrintArea){display:none!important}
+  body.printing-report>#reportPrintArea{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;visibility:visible!important;background:#fff!important}
+  body.printing-report>#reportPrintArea *{visibility:visible!important}
+  body.printing-report .report-cover{display:flex!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:18mm 15mm 14mm!important;break-after:page!important;page-break-after:always!important;overflow:hidden!important}
+  body.printing-report .report-print-content{display:block!important;position:static!important;box-sizing:border-box!important;width:100%!important;padding:14mm 15mm!important;break-before:avoid!important;page-break-before:auto!important}
+  body.printing-report .report-print-area table{page-break-inside:auto!important;break-inside:auto!important}
+  body.printing-report .report-print-area tr{page-break-inside:avoid!important;break-inside:avoid!important}
+  @page{size:A4;margin:0}
+}
