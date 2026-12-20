@@ -7,6 +7,7 @@ import { renderBudgets } from "./modules/budgets.js";
 import { renderEvents } from "./modules/events.js";
 import { renderDonations } from "./modules/donations.js";
 import { renderAudits } from "./modules/audits.js";
+import { renderReports } from "./modules/reports.js";
 
 const navButtons = [...document.querySelectorAll("[data-page]")];
 const main = document.querySelector("#mainContent");
@@ -78,6 +79,7 @@ async function showPage(page){
   if(page==="events"){ await renderEvents(main, window.JFF_AUTH_STATE); return; }
   if(page==="donations"){ await renderDonations(main, window.JFF_AUTH_STATE); return; }
   if(page==="audits"){ await renderAudits(main, window.JFF_AUTH_STATE); return; }
+  if(page==="reports"){ await renderReports(main, window.JFF_AUTH_STATE); return; }
   if(page==="dashboard"){await renderDashboard(main,window.JFF_AUTH_STATE);return;}
   main.innerHTML = `<div class="page-heading"><div><p class="eyebrow">JF FINANZEN</p><h1>${titles[page]||"Übersicht"}</h1><p class="muted">Dieser Arbeitsbereich wird schrittweise umgesetzt.</p></div>${page==="bookings"?'<button class="primary-button" id="newBooking">＋ Neue Buchung</button>':""}</div><section class="panel"><div class="empty-state"><span class="empty-icon">▤</span><strong>${titles[page]||"Bereich"}</strong><p>Die Oberfläche ist vorbereitet. Datenbankanbindung und Funktionen folgen in den nächsten Entwicklungsschritten.</p></div></section><footer>JF Finanzen <span>•</span> Entwicklungsstand</footer>`;
   wireActions();
