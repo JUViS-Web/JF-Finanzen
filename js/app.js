@@ -62,7 +62,7 @@ function showAuthorized(state) {
     button.disabled = false;
     button.onclick = () => showPage(button.dataset.page);
   });
-  document.querySelector("#themeToggle")?.addEventListener("click",()=>document.body.classList.toggle("dark"));
+  document.querySelector("#themeToggle").onclick=()=>document.body.classList.toggle("dark");
   wireActions();
 }
 
