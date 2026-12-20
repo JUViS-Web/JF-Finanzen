@@ -1,5 +1,6 @@
 import { supabase } from "../auth.js";
 
+const BUCKET = "jf-finance-documents";
 const euro = value => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(Number(value||0));
 const safe = value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const dateText = value => value ? new Intl.DateTimeFormat("de-DE").format(new Date(value+"T00:00:00")) : "—";
@@ -83,7 +84,7 @@ export async function renderAudits(main,authState){
       supabase.from("jff_audits").select("id,account_id,account_name_snapshot,period_start,period_end,auditor_names,book_balance,counted_balance,difference_amount,income_total,expense_total,transaction_count,receipt_count,unreceipted_count,transaction_snapshot,findings,comments,recommendations,confirmed_at,confirmed_by,created_at").eq("organization_id",orgId).order("created_at",{ascending:false}),
       supabase.from("jff_transactions").select("id,account_id,transaction_type,status,booking_date,amount,description,receipt_number").eq("organization_id",orgId).eq("status","booked").order("booking_date"),
       supabase.from("jff_transfers").select("from_account_id,to_account_id,amount,transfer_date").eq("organization_id",orgId).order("transfer_date"),
-      supabase.from("jff_documents").select("id,transaction_id,file_name,description").eq("organization_id",orgId)
+      supabase.from("jff_documents").select("id,transaction_id,file_name,storage_path,description").eq("organization_id",orgId)
     ]);
     for(const result of [accounts,years,audits,transactions,transfers,documents])if(result.error)throw result.error;
     data={accounts:accounts.data||[],years:years.data||[],audits:audits.data||[],transactions:transactions.data||[],transfers:transfers.data||[],documents:documents.data||[]};
@@ -166,7 +167,7 @@ export async function renderAudits(main,authState){
       income_total:snapshot.income,
       expense_total:snapshot.expenses,
       transaction_count:snapshot.transactionCount,
-      transaction_snapshot:snapshot.transactions.map(t=>{const docs=data.documents.filter(d=>d.transaction_id===t.id);return {transaction_id:t.id,booking_date:t.booking_date,transaction_type:t.transaction_type,description:t.description,amount:t.amount,receipt_number:t.receipt_number,document_names:docs.map(d=>d.file_name),has_receipt:docs.length>0||!!t.receipt_number};}),
+      transaction_snapshot:snapshot.transactions.map(t=>{const docs=data.documents.filter(d=>d.transaction_id===t.id);return {transaction_id:t.id,booking_date:t.booking_date,transaction_type:t.transaction_type,description:t.description,amount:t.amount,receipt_number:t.receipt_number,document_names:docs.map(d=>d.file_name),document_ids:docs.map(d=>d.id),has_receipt:docs.length>0||!!t.receipt_number};}),
       receipt_count:snapshot.receiptCount,
       unreceipted_count:snapshot.unreceiptedCount,
       findings:values.findings.trim()||null,
@@ -198,11 +199,22 @@ export async function renderAudits(main,authState){
         <article class="metric-card"><span class="metric-label">Gebuchte Buchungen</span><strong class="metric-value">${audit.transaction_count||0}</strong><span class="metric-note">${audit.receipt_count||0} zugeordnete Belege · ${audit.unreceipted_count||0} ohne Nachweis</span></article>
       </section>
       <section class="panel"><div class="panel-heading"><div><h2>Finanzübersicht des Prüfzeitraums</h2><p class="muted">Nur gebuchte Einnahmen und Ausgaben</p></div></div><div class="audit-finance-grid"><div><span>Einnahmen</span><strong>${euro(audit.income_total)}</strong></div><div><span>Ausgaben</span><strong>${euro(audit.expense_total)}</strong></div><div><span>Prüfergebnis</span><strong>${euro(Number(audit.income_total||0)-Number(audit.expense_total||0))}</strong></div></div></section>
-      <section class="panel"><div class="panel-heading"><div><h2>Beleg- und Buchungsprüfung</h2><p class="muted">Gebuchte Vorgänge im gewählten Zeitraum</p></div></div>${transactionRows.length?`<div class="table-wrap"><table class="data-table audit-transactions"><thead><tr><th>Datum</th><th>Art</th><th>Beschreibung</th><th>Betrag</th><th>Beleg / Nummer</th><th>Nachweisstatus</th></tr></thead><tbody>${transactionRows.map(t=>{const docs=t.document_names||[];const has=!!t.has_receipt;return `<tr><td>${dateText(t.booking_date)}</td><td>${t.transaction_type==="income"?"Einnahme":"Ausgabe"}</td><td>${safe(t.description)}</td><td class="balance-cell">${euro(t.amount)}</td><td>${t.receipt_number?safe(t.receipt_number):"—"}${docs.map(name=>`<small>${safe(name)}</small>`).join("")}</td><td><span class="status-pill ${has?"":"inactive"}">${has?"Nachweis vorhanden":"Nachweis fehlt"}</span></td></tr>`;}).join("")}</tbody></table></div>`:'<div class="empty-state compact-empty"><strong>Keine gebuchten Buchungen im Prüfzeitraum</strong></div>'}</section>
+      <section class="panel"><div class="panel-heading"><div><h2>Beleg- und Buchungsprüfung</h2><p class="muted">Gebuchte Vorgänge im gewählten Zeitraum</p></div></div>${transactionRows.length?`<div class="table-wrap"><table class="data-table audit-transactions"><thead><tr><th>Datum</th><th>Art</th><th>Beschreibung</th><th>Betrag</th><th>Beleg / Nummer</th><th>Nachweisstatus</th></tr></thead><tbody>${transactionRows.map(t=>{const docs=t.document_names||[];const has=!!t.has_receipt;return `<tr><td>${dateText(t.booking_date)}</td><td>${t.transaction_type==="income"?"Einnahme":"Ausgabe"}</td><td>${safe(t.description)}</td><td class="balance-cell">${euro(t.amount)}</td><td>${t.receipt_number?safe(t.receipt_number):"—"}${docs.map((name,index)=>`<button class="table-action" data-audit-document="${(t.document_ids||[])[index]||""}">${safe(name)} öffnen</button>`).join("")}</td><td><span class="status-pill ${has?"":"inactive"}">${has?"Nachweis vorhanden":"Nachweis fehlt"}</span></td></tr>`;}).join("")}</tbody></table></div>`:'<div class="empty-state compact-empty"><strong>Keine gebuchten Buchungen im Prüfzeitraum</strong></div>'}</section>
       <section class="panel"><div class="panel-heading"><div><h2>Prüfvermerk</h2><p class="muted">Erfasste Kassenprüfer, Feststellungen und Empfehlungen</p></div></div><div class="audit-text-grid"><div><span>Kassenprüfer</span><strong>${safe((audit.auditor_names||[]).join(", ")||"—")}</strong></div><div><span>Beanstandungen / Abweichungen</span><p>${safe(audit.findings||"Keine Angaben")}</p></div><div><span>Bemerkungen</span><p>${safe(audit.comments||"Keine Angaben")}</p></div><div><span>Empfehlungen</span><p>${safe(audit.recommendations||"Keine Angaben")}</p></div></div></section>
       <section class="panel audit-signature-panel"><div><h2>${isConfirmed?"Digitale Bestätigung":"Noch nicht bestätigt"}</h2><p class="muted">${isConfirmed?"Abgeschlossen am "+new Date(audit.confirmed_at).toLocaleString("de-DE")+". Die Prüfung ist schreibgeschützt.":"Der Entwurf ist noch offen. Nach der Bestätigung kann er nicht mehr verändert oder gelöscht werden."}</p></div><span class="status-pill ${isConfirmed?"":"inactive"}">${isConfirmed?"Bestätigt":"Entwurf"}</span></section>
       <p class="dashboard-footer">Der Soll-/Ist-Vergleich ist eine Dokumentation der Prüfung. Die Kassenprüfer müssen Bargeld tatsächlich zählen und Bankbestände anhand der Kontoauszüge prüfen.</p>`;
     content.querySelector("#backAudits").addEventListener("click",()=>{selectedAuditId=null;renderList();});
+    content.querySelectorAll("[data-audit-document]").forEach(button=>button.addEventListener("click",async()=>{
+      const doc=data.documents.find(item=>item.id===button.dataset.auditDocument);
+      if(!doc?.storage_path){return;}
+      const preview=window.open("about:blank","_blank");
+      if(!preview)return;
+      button.disabled=true;
+      const result=await supabase.storage.from(BUCKET).createSignedUrl(doc.storage_path,300);
+      button.disabled=false;
+      if(result.error){preview.close();return;}
+      preview.location.href=result.data.signedUrl;
+    }));
     content.querySelector("#printAudit").addEventListener("click",()=>printAudit(audit,transactionRows));
     content.querySelector("#editAudit")?.addEventListener("click",()=>openEdit(audit));
     content.querySelector("#startConfirmAudit")?.addEventListener("click",()=>{
