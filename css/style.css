@@ -147,3 +147,30 @@ body.dark .login-mark{background:#58738d}
 .event-print-only{display:none}
 @media(max-width:700px){.event-summary-strip{grid-template-columns:1fr}.event-list-item{grid-template-columns:68px minmax(0,1fr) 100px 12px;gap:8px}.event-overview-grid{grid-template-columns:1fr}.event-list-balance{font-size:11px}}
 @media print{.event-print-only table{width:100%;border-collapse:collapse;margin:10px 0 20px}.event-print-only th,.event-print-only td{border:1px solid #999;padding:6px;text-align:left;font-size:10pt}.event-print-only h2{margin-top:22px;font-size:14pt}body *{visibility:hidden!important}.event-print-only,.event-print-only *{visibility:visible!important}.event-print-only{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;padding:20px;color:#000!important;background:#fff!important;font:12pt Arial,sans-serif}.event-print-only h1{font-size:20pt}.event-print-only p{margin:12px 0}}
+
+/* Spendenverwaltung */
+.donation-metrics{margin-bottom:17px}
+.donation-toolbar{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:12px;align-items:end;margin-bottom:16px}
+.donation-toolbar label{display:block;font-size:11px;font-weight:650;color:var(--text);min-width:0}
+.donation-toolbar input,.donation-toolbar select{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;min-width:0}
+.donation-list-heading{padding-top:14px;border-top:1px solid var(--line)}
+.donation-table{min-width:1050px}
+.donation-table td:nth-child(3){min-width:150px}
+.donation-table td:nth-child(4){min-width:200px}
+.donation-table td:nth-child(6){min-width:160px}
+.donation-anonymous{display:flex!important;align-items:center;gap:8px}
+.donation-anonymous input{width:auto!important;margin:0!important}
+.donation-form-hint{font-size:10px;line-height:1.6;margin:12px 0}
+.donation-print-area{display:none}
+@media(max-width:850px){.donation-toolbar{grid-template-columns:1fr 1fr}.donation-toolbar button{min-height:36px}}
+@media(max-width:560px){.donation-toolbar{grid-template-columns:1fr}.donation-toolbar button{width:100%}}
+@media print{
+  body *{visibility:hidden!important}
+  .donation-print-area,.donation-print-area *{visibility:visible!important}
+  .donation-print-area{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;padding:20px;color:#000!important;background:#fff!important;font:10pt Arial,sans-serif}
+  .donation-print-area h1{font-size:18pt;margin:0 0 12px}
+  .donation-print-area p{margin:8px 0}
+  .donation-print-area table{width:100%;border-collapse:collapse;margin:18px 0}
+  .donation-print-area th,.donation-print-area td{border:1px solid #888;padding:6px;text-align:left;font-size:9pt}
+  .donation-print-area .print-note{margin-top:24px;font-size:9pt}
+}
