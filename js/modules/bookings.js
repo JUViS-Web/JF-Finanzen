@@ -84,6 +84,7 @@ export async function renderBookings(main,authState,action=null){
     main.querySelector("#transactionDialogTitle").textContent="Neue Buchung";
     main.querySelector("#transactionError").textContent="";
     main.querySelector("#saveDraft").hidden=false;
+    main.querySelector("#completeTransaction").textContent="Buchung abschließen";
     dialog.showModal();
   }
   function openEdit(row){
@@ -104,7 +105,8 @@ export async function renderBookings(main,authState,action=null){
     form.elements.notes.value=row.notes||"";
     main.querySelector("#transactionDialogTitle").textContent=row.status==="draft"?"Entwurf bearbeiten":"Gebuchte Buchung bearbeiten";
     main.querySelector("#transactionError").textContent="";
-    main.querySelector("#saveDraft").hidden=false;
+    main.querySelector("#saveDraft").hidden=row.status!=="draft";
+    main.querySelector("#completeTransaction").textContent=row.status==="draft"?"Buchung abschließen":"Änderungen speichern";
     dialog.showModal();
   }
   function render(){
@@ -157,7 +159,7 @@ export async function renderBookings(main,authState,action=null){
     if(!year||year.status!=="open"){errorEl.textContent="Das ausgewählte Geschäftsjahr ist nicht geöffnet. Wähle ein offenes Geschäftsjahr.";return;}
     if(values.booking_date<year.start_date||values.booking_date>year.end_date){errorEl.textContent="Das Buchungsdatum muss innerhalb des ausgewählten Geschäftsjahres liegen.";return;}
     if(!data.accounts.some(a=>a.id===values.account_id&&a.is_active)){errorEl.textContent="Das ausgewählte Konto ist nicht aktiv. Bitte wähle ein aktives Konto.";return;}
-    const finalStatus=editingId?(editingStatus||"draft"):(status==="draft"?"draft":(data.requireSecondApproval?"pending_approval":"booked"));
+    const finalStatus=editingId&&editingStatus!=="draft"?editingStatus:(status==="draft"?"draft":(data.requireSecondApproval?"pending_approval":"booked"));
     const payload={
       organization_id:authState.organization.id,
       fiscal_year_id:selectedYearId,
