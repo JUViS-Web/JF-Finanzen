@@ -29,7 +29,8 @@ export async function renderReceipts(main, authState) {
       <div class="receipt-list-toolbar"><div><h2>Gespeicherte Belege</h2><p class="muted" id="receiptCount">Belege werden geladen …</p></div><label class="receipt-search">Suchen<input id="receiptSearch" type="search" placeholder="Dateiname oder Beschreibung"></label></div>
       <div id="receiptList"><div class="empty-state compact-empty"><strong>Belege werden geladen …</strong></div></div>
     </section>
-    <p class="dashboard-footer">Belege sind nur für berechtigte Mitglieder der jeweiligen Jugendfeuerwehr zugänglich. Download-Links sind zeitlich begrenzt.</p>
+    <p class="receipt-feedback" id="receiptFeedback" role="status"></p><p class="dashboard-footer">Belege sind nur für berechtigte Mitglieder der jeweiligen Jugendfeuerwehr zugänglich. Download-Links sind zeitlich begrenzt.</p>
+    <dialog id="receiptDeleteDialog" class="modal confirm-modal"><form method="dialog"><div class="modal-head"><div><p class="eyebrow">BELEGVERWALTUNG</p><h2>Beleg löschen?</h2></div><button class="icon-button" aria-label="Schließen">×</button></div><p class="muted" id="receiptDeleteName"></p><div class="modal-actions"><button class="secondary-button" value="cancel">Abbrechen</button><button class="primary-button" id="confirmReceiptDelete" value="confirm">Dauerhaft löschen</button></div></form></dialog>
     <footer>JF Finanzen <span>•</span> Belegverwaltung</footer>`;
   const form=main.querySelector("#receiptUploadForm");
   const fileInput=main.querySelector("#receiptFile");
@@ -42,6 +43,9 @@ export async function renderReceipts(main, authState) {
   let documents=[];
   let transactions=[];
   let searchTerm="";
+  let pendingDelete=null;
+  const deleteDialog=main.querySelector("#receiptDeleteDialog");
+  const feedback=main.querySelector("#receiptFeedback");
 
   async function load(){
     const [docsResult,txResult]=await Promise.all([
@@ -116,21 +120,29 @@ export async function renderReceipts(main, authState) {
       openButton.disabled=true;openButton.textContent="Wird geöffnet …";
       const {data,error}=await supabase.storage.from(BUCKET).createSignedUrl(doc.storage_path,300);
       openButton.disabled=false;openButton.textContent="Öffnen";
-      if(error){window.alert("Der Beleg konnte nicht geöffnet werden: "+error.message);return;}
+      if(error){feedback.textContent="Der Beleg konnte nicht geöffnet werden: "+error.message;return;}
       const link=document.createElement("a");
       link.href=data.signedUrl;link.target="_blank";link.rel="noopener noreferrer";link.click();
       return;
     }
     if(deleteButton){
-      const doc=documents.find(item=>item.id===deleteButton.dataset.deleteReceipt);
-      if(!doc||!window.confirm("Diesen Beleg wirklich dauerhaft löschen?"))return;
-      deleteButton.disabled=true;deleteButton.textContent="Wird gelöscht …";
-      const removed=await supabase.storage.from(BUCKET).remove([doc.storage_path]);
-      if(removed.error){window.alert("Datei konnte nicht gelöscht werden: "+removed.error.message);deleteButton.disabled=false;deleteButton.textContent="Löschen";return;}
-      const deleted=await supabase.from("jff_documents").delete().eq("id",doc.id).eq("organization_id",orgId);
-      if(deleted.error){window.alert("Die Datei wurde entfernt, der Datenbankeintrag konnte aber nicht gelöscht werden: "+deleted.error.message);return;}
-      await load();
+      pendingDelete=documents.find(item=>item.id===deleteButton.dataset.deleteReceipt)||null;
+      if(!pendingDelete)return;
+      main.querySelector("#receiptDeleteName").textContent=pendingDelete.file_name+" wird dauerhaft aus dem Speicher entfernt.";
+      deleteDialog.showModal();
     }
+  });
+
+  main.querySelector("#confirmReceiptDelete").addEventListener("click",async event=>{
+    event.preventDefault();
+    if(!pendingDelete)return;
+    const button=event.currentTarget;
+    button.disabled=true;button.textContent="Wird gelöscht …";feedback.textContent="";
+    const removed=await supabase.storage.from(BUCKET).remove([pendingDelete.storage_path]);
+    if(removed.error){feedback.textContent="Datei konnte nicht gelöscht werden: "+removed.error.message;button.disabled=false;button.textContent="Dauerhaft löschen";return;}
+    const deleted=await supabase.from("jff_documents").delete().eq("id",pendingDelete.id).eq("organization_id",orgId);
+    if(deleted.error){feedback.textContent="Die Datei wurde entfernt, der Datenbankeintrag konnte aber nicht gelöscht werden: "+deleted.error.message;button.disabled=false;button.textContent="Dauerhaft löschen";return;}
+    pendingDelete=null;button.disabled=false;button.textContent="Dauerhaft löschen";deleteDialog.close();await load();
   });
 
   try{await load();}
