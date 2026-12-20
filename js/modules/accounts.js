@@ -6,20 +6,25 @@ const safe = value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<"
 async function loadAccountData(organizationId){
   const [a,t,x]=await Promise.all([
     supabase.from("jff_accounts").select("id,name,account_type,description,opening_balance,opening_balance_date,is_active,created_at").eq("organization_id",organizationId).order("created_at"),
-    supabase.from("jff_transactions").select("account_id,transaction_type,amount").eq("organization_id",organizationId).eq("status","booked"),
-    supabase.from("jff_transfers").select("from_account_id,to_account_id,amount").eq("organization_id",organizationId)
+    supabase.from("jff_transactions").select("account_id,transaction_type,amount,booking_date").eq("organization_id",organizationId).eq("status","booked"),
+    supabase.from("jff_transfers").select("from_account_id,to_account_id,amount,transfer_date").eq("organization_id",organizationId)
   ]);
   if(a.error) throw a.error;
   if(t.error) throw t.error;
   if(x.error) throw x.error;
+  const accountMap=new Map((a.data||[]).map(row=>[row.id,row]));
   const balances=new Map((a.data||[]).map(row=>[row.id,Number(row.opening_balance||0)]));
   for(const row of t.data||[]){
+    const account=accountMap.get(row.account_id);
+    if(!account||row.booking_date<account.opening_balance_date)continue;
     const sign=row.transaction_type==="income"?1:-1;
     balances.set(row.account_id,(balances.get(row.account_id)||0)+sign*Number(row.amount));
   }
   for(const row of x.data||[]){
-    balances.set(row.from_account_id,(balances.get(row.from_account_id)||0)-Number(row.amount));
-    balances.set(row.to_account_id,(balances.get(row.to_account_id)||0)+Number(row.amount));
+    const fromAccount=accountMap.get(row.from_account_id);
+    const toAccount=accountMap.get(row.to_account_id);
+    if(fromAccount&&row.transfer_date>=fromAccount.opening_balance_date)balances.set(row.from_account_id,(balances.get(row.from_account_id)||0)-Number(row.amount));
+    if(toAccount&&row.transfer_date>=toAccount.opening_balance_date)balances.set(row.to_account_id,(balances.get(row.to_account_id)||0)+Number(row.amount));
   }
   return {accounts:a.data||[],balances};
 }
