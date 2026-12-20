@@ -206,14 +206,15 @@ body.dark .login-mark{background:#58738d}
 .audit-print-area{display:none}
 @media(max-width:700px){.audit-list-toolbar{align-items:stretch;flex-direction:column}.audit-list-toolbar label{width:100%}.audit-finance-grid{grid-template-columns:1fr}.audit-text-grid{grid-template-columns:1fr}.audit-detail-actions{width:100%}.audit-detail-actions button{flex:1}.audit-signature-panel{align-items:flex-start;flex-direction:column}}
 @media print{
-  body *{visibility:hidden!important}
-  .audit-print-area,.audit-print-area *{visibility:visible!important}
-  .audit-print-area{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;padding:20px;color:#000!important;background:#fff!important;font:10pt Arial,sans-serif}
-  .audit-print-area h1{font-size:20pt;margin:0 0 12px}
-  .audit-print-area h2{font-size:13pt;margin:20px 0 8px}
-  .audit-print-area p{line-height:1.5;margin:7px 0}
-  .audit-print-area table{width:100%;border-collapse:collapse;margin:12px 0 18px}
-  .audit-print-area th,.audit-print-area td{border:1px solid #888;padding:5px;text-align:left;font-size:8.5pt}
-  .audit-print-area .audit-print-note{margin-top:20px;font-size:9pt}
-  .audit-print-area .audit-print-signatures{margin-top:35px}
+  body.printing-audit *{visibility:hidden!important}
+  body.printing-audit .audit-print-area,body.printing-audit .audit-print-area *{visibility:visible!important}
+  body.printing-audit .donation-print-area,body.printing-audit .event-print-only{display:none!important;visibility:hidden!important}
+  body.printing-audit .audit-print-area{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;padding:20px;color:#000!important;background:#fff!important;font:10pt Arial,sans-serif}
+  body.printing-audit .audit-print-area h1{font-size:20pt;margin:0 0 12px}
+  body.printing-audit .audit-print-area h2{font-size:13pt;margin:20px 0 8px}
+  body.printing-audit .audit-print-area p{line-height:1.5;margin:7px 0}
+  body.printing-audit .audit-print-area table{width:100%;border-collapse:collapse;margin:12px 0 18px}
+  body.printing-audit .audit-print-area th,body.printing-audit .audit-print-area td{border:1px solid #888;padding:5px;text-align:left;font-size:8.5pt}
+  body.printing-audit .audit-print-area .audit-print-note{margin-top:20px;font-size:9pt}
+  body.printing-audit .audit-print-area .audit-print-signatures{margin-top:35px}
 }
