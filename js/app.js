@@ -93,7 +93,7 @@ function showAuthorized(state) {
   document.querySelector("#logoutButton").hidden = false;
   navButtons.forEach(button => {
     button.disabled = false;
-    button.onclick = () => showPage(button.dataset.page);
+
   });
   document.querySelector("#themeToggle").onclick=()=>document.body.classList.toggle("dark");
   wireActions();
@@ -122,7 +122,22 @@ const authState = await authReady;
 if (authState.status === "authorized") showAuthorized(authState);
 else showAuthGate(authState);
 
-window.addEventListener("jff:navigate", event => { const page=event.detail?.page; if(page && titles[page]) { window.JFF_NAV_ACTION=event.detail?.action||null; showPage(page); } });
+document.addEventListener("click", event => {
+  const button=event.target.closest("button[data-page]");
+  if(!button || button.disabled)return;
+  const page=button.dataset.page;
+  if(!titles[page])return;
+  event.preventDefault();
+  window.JFF_NAV_ACTION=null;
+  void showPage(page);
+});
+window.addEventListener("jff:navigate", event => {
+  const page=event.detail?.page;
+  if(page && titles[page]) {
+    window.JFF_NAV_ACTION=event.detail?.action||null;
+    void showPage(page);
+  }
+});
 window.addEventListener("jff:auth-changed", event => showAuthGate(event.detail));
 window.addEventListener("jff:auth-ready", event => {
   if (event.detail.status === "authorized") showAuthorized(event.detail);
