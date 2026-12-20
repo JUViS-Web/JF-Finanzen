@@ -43,7 +43,14 @@ async function loadIdentity() {
   return { status: "authorized", session, profile, organization };
 }
 
-export async function refreshAuthState() {\n  const state = await loadIdentity().catch(error => ({ status: "error", error }));\n  window.JFF_AUTH_STATE = state;\n  window.dispatchEvent(new CustomEvent("jff:auth-ready", { detail: state }));\n  return state;\n}\n\nexport const authReady = loadIdentity()
+export async function refreshAuthState() {
+  const state = await loadIdentity().catch(error => ({ status: "error", error }));
+  window.JFF_AUTH_STATE = state;
+  window.dispatchEvent(new CustomEvent("jff:auth-ready", { detail: state }));
+  return state;
+}
+
+export const authReady = loadIdentity()
   .then(state => {
     window.JFF_AUTH_STATE = state;
     window.dispatchEvent(new CustomEvent("jff:auth-ready", { detail: state }));
