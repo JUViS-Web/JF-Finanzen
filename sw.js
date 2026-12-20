@@ -1,4 +1,4 @@
-const CACHE_NAME = "jf-finanzen-shell-v11";
+const CACHE_NAME = "jf-finanzen-shell-v12";
 const ASSETS = ["./","./index.html","./css/style.css","./js/app.js","./js/auth.js","./js/config.js","./js/modules/accounts.js","./js/modules/dashboard.js","./js/modules/bookings.js","./js/modules/receipts.js","./js/modules/budgets.js","./js/modules/events.js","./manifest.json"];
 
 self.addEventListener("install", event => {
