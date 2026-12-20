@@ -51,6 +51,11 @@ function wireActions(){
 function showAuthorized(state) {
   document.body.classList.remove("auth-mode");
   window.JFF_AUTH_STATE = state;
+  const logoutButton = document.querySelector("#logoutButton");
+  if (logoutButton) {
+    logoutButton.hidden = false;
+    logoutButton.style.display = "inline-flex";
+  }
   const orgLabel = document.querySelector(".org-switch strong");
   const userLabel = document.querySelector(".user-chip strong");
   if (orgLabel) orgLabel.textContent = state.organization.name;
