@@ -174,3 +174,46 @@ body.dark .login-mark{background:#58738d}
   .donation-print-area th,.donation-print-area td{border:1px solid #888;padding:6px;text-align:left;font-size:9pt}
   .donation-print-area .print-note{margin-top:24px;font-size:9pt}
 }
+
+/* Kassenprüfung */
+.audit-metrics,.audit-detail-metrics{margin-bottom:17px}
+.audit-list-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.audit-list-toolbar h2{font-size:15px;margin:0 0 5px}
+.audit-list-toolbar label{display:block;width:min(310px,45%);font-size:11px;font-weight:650;color:var(--text)}
+.audit-list-toolbar input{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.audit-table{min-width:1050px}
+.audit-table td:nth-child(3){min-width:170px;white-space:normal}
+.audit-table td:last-child{min-width:105px}
+.audit-detail-heading{margin-bottom:15px}
+.audit-detail-heading>.text-button{margin-bottom:8px}
+.audit-detail-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.audit-balance-hint{font-size:10px;line-height:1.6;margin:8px 0 14px}
+.audit-finance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.audit-finance-grid>div{padding:14px;background:var(--surface-2);border-radius:8px}
+.audit-finance-grid span,.audit-finance-grid strong{display:block}
+.audit-finance-grid span{font-size:10px;color:var(--muted);margin-bottom:7px}
+.audit-finance-grid strong{font-size:17px;font-variant-numeric:tabular-nums}
+.audit-transactions{min-width:900px}
+.audit-transactions td:nth-child(3){min-width:200px;white-space:normal}
+.audit-text-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.audit-text-grid>div{padding:13px;background:var(--surface-2);border-radius:8px;min-width:0}
+.audit-text-grid span{display:block;font-size:10px;color:var(--muted);margin-bottom:7px}
+.audit-text-grid strong,.audit-text-grid p{font-size:12px;line-height:1.65;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.audit-signature-panel{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.audit-signature-panel h2{margin-bottom:6px}
+.audit-confirm-check{display:flex!important;align-items:flex-start;gap:9px;font-size:11px;line-height:1.6;margin:18px 0!important}
+.audit-confirm-check input{flex:0 0 auto;margin:2px 0 0}
+.audit-print-area{display:none}
+@media(max-width:700px){.audit-list-toolbar{align-items:stretch;flex-direction:column}.audit-list-toolbar label{width:100%}.audit-finance-grid{grid-template-columns:1fr}.audit-text-grid{grid-template-columns:1fr}.audit-detail-actions{width:100%}.audit-detail-actions button{flex:1}.audit-signature-panel{align-items:flex-start;flex-direction:column}}
+@media print{
+  body *{visibility:hidden!important}
+  .audit-print-area,.audit-print-area *{visibility:visible!important}
+  .audit-print-area{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;padding:20px;color:#000!important;background:#fff!important;font:10pt Arial,sans-serif}
+  .audit-print-area h1{font-size:20pt;margin:0 0 12px}
+  .audit-print-area h2{font-size:13pt;margin:20px 0 8px}
+  .audit-print-area p{line-height:1.5;margin:7px 0}
+  .audit-print-area table{width:100%;border-collapse:collapse;margin:12px 0 18px}
+  .audit-print-area th,.audit-print-area td{border:1px solid #888;padding:5px;text-align:left;font-size:8.5pt}
+  .audit-print-area .audit-print-note{margin-top:20px;font-size:9pt}
+  .audit-print-area .audit-print-signatures{margin-top:35px}
+}
