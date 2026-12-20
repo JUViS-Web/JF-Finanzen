@@ -141,6 +141,7 @@ export async function renderBookings(main,authState,action=null){
     content.querySelector("#goAccounts")?.addEventListener("click",()=>window.dispatchEvent(new CustomEvent("jff:navigate",{detail:{page:"accounts"}})));
   }
   async function save(status){
+    if(!form.reportValidity())return;
     const values=Object.fromEntries(new FormData(form).entries());
     const amount=Number(String(values.amount).replace(",","."));
     const errorEl=main.querySelector("#transactionError");
@@ -174,8 +175,6 @@ export async function renderBookings(main,authState,action=null){
     if(editingId){
       delete payload.organization_id;
       delete payload.fiscal_year_id;
-      delete payload.status;
-      delete payload.booked_at;
       result=await supabase.from("jff_transactions").update(payload).eq("id",editingId).eq("organization_id",authState.organization.id).eq("status","draft");
     }else{
       payload.created_by=authState.session.user.id;
