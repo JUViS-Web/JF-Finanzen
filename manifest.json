@@ -6,5 +6,13 @@
   "display": "standalone",
   "background_color": "#f3f5f8",
   "theme_color": "#344f68",
-  "lang": "de"
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./assets/jf-finanzen-logo.png",
+      "sizes": "640x640",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
