@@ -237,6 +237,8 @@ export async function renderAudits(main,authState){
       <h2>Feststellungen und Bemerkungen</h2><p><strong>Beanstandungen:</strong><br>${safe(audit.findings||"Keine Angaben")}</p><p><strong>Bemerkungen:</strong><br>${safe(audit.comments||"Keine Angaben")}</p><p><strong>Empfehlungen:</strong><br>${safe(audit.recommendations||"Keine Angaben")}</p>
       <h2>Bestätigung</h2><p>${confirmed?"Digital bestätigt am "+new Date(confirmed).toLocaleString("de-DE")+".":"Noch nicht digital bestätigt."}</p><p><strong>Bestätigendes Benutzerkonto:</strong> ${confirmed?safe(audit.confirmed_by===userId?(authState.profile.display_name||"Angemeldeter Benutzer"):"Bestätigendes Benutzerkonto"):"—"}</p><p class="audit-print-note">Die digitale Bestätigung dokumentiert den Abschluss in JF Finanzen. Sie ersetzt keine gegebenenfalls erforderlichen handschriftlichen Unterschriften.</p>
       <p class="audit-print-signatures">Unterschrift Kassenprüfer: ______________________________ &nbsp;&nbsp; Datum: ______________</p>`;
+    document.body.classList.add("printing-audit");
+    window.addEventListener("afterprint",()=>document.body.classList.remove("printing-audit"),{once:true});
     window.print();
   }
   main.querySelector("#newAudit").addEventListener("click",openCreate);
