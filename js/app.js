@@ -1,6 +1,7 @@
 import { authReady, loginWithPin, refreshAuthState, supabase } from "./auth.js";
 import { renderAccounts } from "./modules/accounts.js";
 import { renderDashboard } from "./modules/dashboard.js";
+import { renderBookings } from "./modules/bookings.js";
 
 const navButtons = [...document.querySelectorAll("[data-page]")];
 const main = document.querySelector("#mainContent");
@@ -66,6 +67,7 @@ function showAuthGate(state) {
 async function showPage(page){
   navButtons.forEach(button=>button.classList.toggle("active",button.dataset.page===page));
   if(page==="accounts"){ await renderAccounts(main, window.JFF_AUTH_STATE); return; }
+  if(page==="bookings"){ await renderBookings(main, window.JFF_AUTH_STATE, window.JFF_NAV_ACTION||null); window.JFF_NAV_ACTION=null; return; }
   if(page==="dashboard"){await renderDashboard(main,window.JFF_AUTH_STATE);return;}
   main.innerHTML = `<div class="page-heading"><div><p class="eyebrow">JF FINANZEN</p><h1>${titles[page]||"Übersicht"}</h1><p class="muted">Dieser Arbeitsbereich wird schrittweise umgesetzt.</p></div>${page==="bookings"?'<button class="primary-button" id="newBooking">＋ Neue Buchung</button>':""}</div><section class="panel"><div class="empty-state"><span class="empty-icon">▤</span><strong>${titles[page]||"Bereich"}</strong><p>Die Oberfläche ist vorbereitet. Datenbankanbindung und Funktionen folgen in den nächsten Entwicklungsschritten.</p></div></section><footer>JF Finanzen <span>•</span> Entwicklungsstand</footer>`;
   wireActions();
@@ -120,7 +122,7 @@ const authState = await authReady;
 if (authState.status === "authorized") showAuthorized(authState);
 else showAuthGate(authState);
 
-window.addEventListener("jff:navigate", event => { const page=event.detail?.page; if(page && titles[page]) showPage(page); });
+window.addEventListener("jff:navigate", event => { const page=event.detail?.page; if(page && titles[page]) { window.JFF_NAV_ACTION=event.detail?.action||null; showPage(page); } });
 window.addEventListener("jff:auth-changed", event => showAuthGate(event.detail));
 window.addEventListener("jff:auth-ready", event => {
   if (event.detail.status === "authorized") showAuthorized(event.detail);
