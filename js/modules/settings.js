@@ -45,11 +45,10 @@ export async function renderSettings(main,authState){
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     const payload={name:values.name.trim(),start_date:values.start_date,end_date:values.end_date,status:years.find(y=>y.id===editingId)?.status||"open",is_default:form.elements.is_default.checked};
     let result;
-    if(editingId)result=await supabase.from("jff_fiscal_years").update(payload).eq("id",editingId).eq("organization_id",orgId);
-    else result=await supabase.from("jff_fiscal_years").insert({...payload,organization_id:orgId});
+    if(editingId)result=await supabase.from("jff_fiscal_years").update(payload).eq("id",editingId).eq("organization_id",orgId).select("id").single();
+    else result=await supabase.from("jff_fiscal_years").insert({...payload,organization_id:orgId}).select("id").single();
     if(result.error){button.disabled=false;main.querySelector("#fiscalError").textContent=result.error.message;return;}
-    const saved=await supabase.from("jff_fiscal_years").select("id").eq("organization_id",orgId).eq("name",payload.name).maybeSingle();
-    if(payload.is_default&&saved.data?.id)await supabase.from("jff_fiscal_years").update({is_default:false}).eq("organization_id",orgId).neq("id",saved.data.id);
+    if(payload.is_default){const {error:defaultError}=await supabase.from("jff_fiscal_years").update({is_default:false}).eq("organization_id",orgId).neq("id",result.data.id);if(defaultError){button.disabled=false;main.querySelector("#fiscalError").textContent=defaultError.message;return;}}
     button.disabled=false;dialog.close();await refresh();
   }
   async function toggleYear(year){
