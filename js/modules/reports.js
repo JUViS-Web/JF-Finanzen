@@ -10,6 +10,7 @@ const typeName = type => type==="income"?"Einnahme":"Ausgabe";
 export async function renderReports(main,authState){
   main.innerHTML=`<div class="page-heading"><div><p class="eyebrow">STATISTIKEN UND BERICHTE</p><h1>Auswertungen</h1><p class="muted">Finanzentwicklung, Kategorien und Konten im gewählten Zeitraum auswerten.</p></div><div class="report-heading-actions"><button class="secondary-button" id="reportCsv">CSV exportieren</button><button class="primary-button" id="reportPrint">PDF / Drucken</button></div></div><div id="reportContent"><section class="panel"><div class="empty-state"><strong>Auswertungen werden geladen …</strong></div></section></div><footer>JF Finanzen <span>•</span> Auswertungen berücksichtigen nur gebuchte Vorgänge</footer><section class="report-print-area" id="reportPrintArea"></section>`;
   const content=main.querySelector("#reportContent"),printArea=main.querySelector("#reportPrintArea");
+  document.querySelectorAll("body > #reportPrintArea").forEach(el=>el.remove());
   document.body.append(printArea);
   let data,filters={year:"",start:"",end:"",account:"all",type:"all",category:"all"};
   const orgId=authState.organization.id;
