@@ -26,11 +26,12 @@ async function loadAccountData(organizationId){
 
 export async function renderAccounts(main,authState){
   main.innerHTML=`<div class="page-heading"><div><p class="eyebrow">FINANZVERWALTUNG</p><h1>Kontenverwaltung</h1><p class="muted">Barkassen, Bankkonten und weitere Geldbestände verwalten.</p></div><button class="primary-button" id="addAccount">＋ Konto hinzufügen</button></div><div id="accountContent"><section class="panel"><div class="empty-state"><strong>Konten werden geladen …</strong></div></section></div><footer>JF Finanzen <span>•</span> Alle Beträge in Euro</footer>
-  <dialog id="accountDialog" class="modal account-modal"><form id="accountForm"><div class="modal-head"><div><p class="eyebrow">KONTENVERWALTUNG</p><h2 id="accountDialogTitle">Neues Konto</h2></div><button type="button" class="icon-button" id="closeAccount">×</button></div><label>Kontoname<input name="name" required maxlength="80" placeholder="z. B. Barkasse oder Hauptkonto"></label><label>Kontotyp<select name="account_type" required><option value="cash">Barkasse</option><option value="bank">Bankkonto</option><option value="savings">Sparkonto</option><option value="other">Sonstiges</option></select></label><div id="openingFields"><div class="form-grid"><label>Anfangsbestand (€)<input name="opening_balance" type="number" step="0.01" value="0" required></label><label>Stichtag<input name="opening_balance_date" type="date" value="${new Date().toISOString().slice(0,10)}" required></label></div></div><label>Beschreibung (optional)<textarea name="description" rows="2" placeholder="Weitere Angaben"></textarea></label><p class="form-error" id="accountError" role="alert"></p><div class="modal-actions"><button type="button" class="secondary-button" id="cancelAccount">Abbrechen</button><button class="primary-button" type="submit" id="saveAccount">Konto speichern</button></div></form></dialog>`;
+  <dialog id="accountDialog" class="modal account-modal"><form id="accountForm"><div class="modal-head"><div><p class="eyebrow">KONTENVERWALTUNG</p><h2 id="accountDialogTitle">Neues Konto</h2></div><button type="button" class="icon-button" id="closeAccount">×</button></div><label>Kontoname<input name="name" required maxlength="80" placeholder="z. B. Barkasse oder Hauptkonto"></label><label>Kontotyp<select name="account_type" required><option value="cash">Barkasse</option><option value="bank">Bankkonto</option><option value="savings">Sparkonto</option><option value="other">Sonstiges</option></select></label><div id="openingFields"><div class="form-grid"><label>Anfangsbestand (€)<input name="opening_balance" type="number" step="0.01" value="0" required></label><label>Stichtag<input name="opening_balance_date" type="date" value="${new Date().toISOString().slice(0,10)}" required></label></div></div><label>Beschreibung (optional)<textarea name="description" rows="2" placeholder="Weitere Angaben"></textarea></label><p class="form-error" id="accountError" role="alert"></p><div class="modal-actions"><button type="button" class="secondary-button" id="cancelAccount">Abbrechen</button><button class="primary-button" type="submit" id="saveAccount">Konto speichern</button></div></form></dialog><dialog id="accountActionDialog" class="modal confirm-modal"><form method="dialog"><div class="modal-head"><div><p class="eyebrow">KONTENVERWALTUNG</p><h2>Konto-Status ändern</h2></div><button class="icon-button" aria-label="Schließen">×</button></div><p class="muted" id="accountActionText"></p><p class="form-error" id="accountActionError" role="alert"></p><div class="modal-actions"><button class="secondary-button" value="cancel">Abbrechen</button><button class="primary-button" id="confirmAccountAction" value="confirm">Bestätigen</button></div></form></dialog>`;
   const content=main.querySelector("#accountContent");
   const dialog=main.querySelector("#accountDialog");
   const form=main.querySelector("#accountForm");
   let editingId=null;
+  let pendingAccountAction=null;
 
   function openCreate(){
     editingId=null;
@@ -71,15 +72,13 @@ export async function renderAccounts(main,authState){
       }
       content.innerHTML=`<section class="summary-grid"><article class="metric-card"><span class="metric-label">Gesamtvermögen</span><strong class="metric-value">${euro(total)}</strong><span class="metric-note">Alle Konten einschließlich inaktiver Konten</span></article><article class="metric-card"><span class="metric-label">Barkassen</span><strong class="metric-value">${euro(accounts.filter(a=>a.account_type==="cash").reduce((s,a)=>s+(balances.get(a.id)||0),0))}</strong><span class="metric-note">Alle Barkassen zusammen</span></article><article class="metric-card"><span class="metric-label">Bank- und Sparkonten</span><strong class="metric-value">${euro(accounts.filter(a=>["bank","savings"].includes(a.account_type)).reduce((s,a)=>s+(balances.get(a.id)||0),0))}</strong><span class="metric-note">Alle Bankbestände zusammen</span></article><article class="metric-card"><span class="metric-label">Aktive Konten</span><strong class="metric-value">${active.length}</strong><span class="metric-note">${accounts.length-active.length} inaktiv</span></article></section><section class="panel"><div class="panel-heading"><div><h2>Alle Konten</h2><p class="muted">Kontostand inklusive gebuchter Buchungen und Umbuchungen.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kontoname</th><th>Kontotyp</th><th>Anfangsbestand</th><th>Aktueller Bestand</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>${accounts.map(a=>`<tr><td><strong>${safe(a.name)}</strong>${a.description?`<small>${safe(a.description)}</small>`:""}</td><td>${({cash:"Barkasse",bank:"Bankkonto",savings:"Sparkonto",other:"Sonstiges"})[a.account_type]}</td><td>${euro(a.opening_balance)}</td><td class="balance-cell">${euro(balances.get(a.id)||0)}</td><td><span class="status-pill ${a.is_active?"":"inactive"}">${a.is_active?"Aktiv":"Inaktiv"}</span></td><td><button class="table-action" data-edit-account="${a.id}">Bearbeiten</button><button class="table-action ${a.is_active?"danger-action":""}" data-toggle-account="${a.id}">${a.is_active?"Deaktivieren":"Aktivieren"}</button></td></tr>`).join("")}</tbody></table></div></section>`;
       content.querySelectorAll("[data-edit-account]").forEach(button=>button.addEventListener("click",()=>openEdit(accounts.find(a=>a.id===button.dataset.editAccount))));
-      content.querySelectorAll("[data-toggle-account]").forEach(button=>button.addEventListener("click",async()=>{
+      content.querySelectorAll("[data-toggle-account]").forEach(button=>button.addEventListener("click",()=>{
         const account=accounts.find(a=>a.id===button.dataset.toggleAccount);
         if(!account)return;
-        const nextState=!account.is_active;
-        if(!window.confirm(`Konto „${account.name}“ wirklich ${nextState?"aktivieren":"deaktivieren"}?`))return;
-        button.disabled=true;
-        const {error}=await supabase.from("jff_accounts").update({is_active:nextState,updated_at:new Date().toISOString()}).eq("id",account.id).eq("organization_id",authState.organization.id);
-        if(error){button.disabled=false;window.alert("Änderung fehlgeschlagen: "+error.message);return;}
-        await refresh();
+        pendingAccountAction={account,nextState:!account.is_active};
+        main.querySelector("#accountActionText").textContent=`Konto „${account.name}“ wirklich ${pendingAccountAction.nextState?"aktivieren":"deaktivieren"}?`;
+        main.querySelector("#accountActionError").textContent="";
+        main.querySelector("#accountActionDialog").showModal();
       }));
     }catch(error){
       content.innerHTML=`<section class="panel"><div class="empty-state"><strong>Konten konnten nicht geladen werden</strong><p>${safe(error.message||"Unbekannter Fehler")}</p></div></section>`;
@@ -89,6 +88,19 @@ export async function renderAccounts(main,authState){
   main.querySelector("#addAccount").addEventListener("click",openCreate);
   main.querySelector("#closeAccount").addEventListener("click",()=>dialog.close());
   main.querySelector("#cancelAccount").addEventListener("click",()=>dialog.close());
+  main.querySelector("#confirmAccountAction").addEventListener("click",async event=>{
+    event.preventDefault();
+    if(!pendingAccountAction)return;
+    const button=event.currentTarget;
+    button.disabled=true;button.textContent="Wird gespeichert …";
+    const {account,nextState}=pendingAccountAction;
+    const {error}=await supabase.from("jff_accounts").update({is_active:nextState,updated_at:new Date().toISOString()}).eq("id",account.id).eq("organization_id",authState.organization.id);
+    button.disabled=false;button.textContent="Bestätigen";
+    if(error){main.querySelector("#accountActionError").textContent=error.message;return;}
+    pendingAccountAction=null;
+    main.querySelector("#accountActionDialog").close();
+    await refresh();
+  });
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     const values=Object.fromEntries(new FormData(form).entries());
