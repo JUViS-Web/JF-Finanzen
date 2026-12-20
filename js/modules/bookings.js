@@ -48,12 +48,13 @@ export async function renderBookings(main,authState,action=null){
     <label>Notiz (optional)<textarea name="notes" rows="2" maxlength="2000" placeholder="Weitere Angaben zur Buchung"></textarea></label>
     <p class="form-error" id="transactionError" role="alert"></p><div class="modal-actions transaction-actions"><button type="button" class="secondary-button" id="cancelTransaction">Abbrechen</button><button type="submit" class="secondary-button" id="saveDraft">Als Entwurf speichern</button><button type="button" class="primary-button" id="completeTransaction">Buchung abschließen</button></div>
   </form></dialog>
-  <dialog id="cancelDraftDialog" class="modal confirm-modal"><form method="dialog"><div class="modal-head"><div><p class="eyebrow">KASSENBUCH</p><h2>Entwurf verwerfen?</h2></div><button class="icon-button" aria-label="Schließen">×</button></div><p class="muted" id="cancelDraftText"></p><p class="form-error" id="cancelDraftError" role="alert"></p><div class="modal-actions"><button class="secondary-button" value="cancel">Zurück</button><button class="primary-button" id="confirmCancelDraft" value="confirm">Entwurf verwerfen</button></div></form></dialog>`;
+  <dialog id="cancelDraftDialog" class="modal confirm-modal"><form method="dialog"><div class="modal-head"><div><p class="eyebrow">KASSENBUCH</p><h2>Buchung löschen?</h2></div><button class="icon-button" aria-label="Schließen">×</button></div><p class="muted" id="cancelDraftText"></p><p class="form-error" id="cancelDraftError" role="alert"></p><div class="modal-actions"><button class="secondary-button" value="cancel">Zurück</button><button class="primary-button" id="confirmCancelDraft" value="confirm">Endgültig löschen</button></div></form></dialog>`;
   const content=main.querySelector("#bookingContent");
   const dialog=main.querySelector("#transactionDialog");
   const form=main.querySelector("#transactionForm");
   let data;
   let editingId=null;
+  let editingStatus=null;
   let pendingCancel=null;
   let selectedYearId=null;
   let activeType="all";
@@ -74,6 +75,7 @@ export async function renderBookings(main,authState,action=null){
       return;
     }
     editingId=null;
+    editingStatus=null;
     form.reset();
     form.elements.transaction_type.value="expense";
     form.elements.booking_date.value=today();
@@ -85,8 +87,10 @@ export async function renderBookings(main,authState,action=null){
     dialog.showModal();
   }
   function openEdit(row){
-    if(row.status!=="draft")return;
+    if(row.status==="cancelled")return;
     editingId=row.id;
+    editingStatus=row.status;
+    selectedYearId=row.fiscal_year_id;
     form.reset();
     form.elements.transaction_type.value=row.transaction_type;
     form.elements.booking_date.value=row.booking_date;
@@ -98,7 +102,7 @@ export async function renderBookings(main,authState,action=null){
     form.elements.receipt_number.value=row.receipt_number||"";
     form.elements.counterparty.value=row.counterparty||"";
     form.elements.notes.value=row.notes||"";
-    main.querySelector("#transactionDialogTitle").textContent="Entwurf bearbeiten";
+    main.querySelector("#transactionDialogTitle").textContent=row.status==="draft"?"Entwurf bearbeiten":"Gebuchte Buchung bearbeiten";
     main.querySelector("#transactionError").textContent="";
     main.querySelector("#saveDraft").hidden=false;
     dialog.showModal();
@@ -123,8 +127,8 @@ export async function renderBookings(main,authState,action=null){
     ${data.requireSecondApproval?'<section class="notice-panel"><strong>Vier-Augen-Freigabe ist aktiviert</strong><p>Abgeschlossene Buchungen werden zunächst zur Freigabe vorgemerkt. Sie verändern den Kontostand erst nach der Freigabe.</p></section>':""}
     <section class="panel"><div class="booking-toolbar"><label>Geschäftsjahr<select id="bookingYear">${data.years.map(y=>`<option value="${y.id}" ${y.id===selectedYearId?"selected":""}>${safe(y.name)}${y.status!=="open"?" · "+safe(y.status):""}</option>`).join("")}</select></label><label>Suchen<input id="bookingSearch" type="search" value="${safe(searchTerm)}" placeholder="Beschreibung, Partner oder Belegnummer"></label><label>Art<select id="bookingType"><option value="all">Alle Arten</option><option value="income" ${activeType==="income"?"selected":""}>Einnahmen</option><option value="expense" ${activeType==="expense"?"selected":""}>Ausgaben</option></select></label><label>Status<select id="bookingStatus"><option value="all">Alle Status</option><option value="draft" ${activeStatus==="draft"?"selected":""}>Entwurf</option><option value="pending_approval" ${activeStatus==="pending_approval"?"selected":""}>Freigabe offen</option><option value="booked" ${activeStatus==="booked"?"selected":""}>Gebucht</option><option value="cancelled" ${activeStatus==="cancelled"?"selected":""}>Storniert</option></select></label></div>
     <div class="panel-heading booking-list-heading"><div><h2>Buchungsliste</h2><p class="muted">${filtered.length} Vorgänge im ausgewählten Geschäftsjahr</p></div></div>
-    ${filtered.length?`<div class="table-wrap"><table class="data-table booking-table"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th>Konto</th><th>Status</th><th>Betrag</th><th>Aktionen</th></tr></thead><tbody>${filtered.map(t=>`<tr><td>${dateText(t.booking_date)}</td><td><strong>${safe(t.description)}</strong>${t.counterparty?`<small>${safe(t.counterparty)}</small>`:""}${t.receipt_number?`<small>Beleg: ${safe(t.receipt_number)}</small>`:""}</td><td>${safe(categories.get(t.category_id)||"—")}</td><td>${safe(accounts.get(t.account_id)||"—")}</td><td><span class="status-pill ${t.status==="booked"?"": "inactive"}">${statusLabels[t.status]||safe(t.status)}</span></td><td class="balance-cell ${t.transaction_type==="income"?"positive":"negative"}">${t.transaction_type==="income"?"+":"−"} ${euro(t.amount)}</td><td>${t.status==="draft"?`<button class="table-action" data-edit="${t.id}">Bearbeiten</button><button class="table-action danger-action" data-cancel="${t.id}">Verwerfen</button>`:"—"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty-state compact-empty"><strong>Keine passenden Buchungen</strong><p>Für die gewählten Filter wurden keine Buchungen gefunden.</p></div>'}
-    </section><p class="dashboard-footer">Nur Buchungen mit dem Status „Gebucht“ fließen in Kontostände und Finanzkennzahlen ein. Entwürfe können bearbeitet oder verworfen werden.</p>`;
+    ${filtered.length?`<div class="table-wrap"><table class="data-table booking-table"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th>Konto</th><th>Status</th><th>Betrag</th><th>Aktionen</th></tr></thead><tbody>${filtered.map(t=>`<tr><td>${dateText(t.booking_date)}</td><td><strong>${safe(t.description)}</strong>${t.counterparty?`<small>${safe(t.counterparty)}</small>`:""}${t.receipt_number?`<small>Beleg: ${safe(t.receipt_number)}</small>`:""}</td><td>${safe(categories.get(t.category_id)||"—")}</td><td>${safe(accounts.get(t.account_id)||"—")}</td><td><span class="status-pill ${t.status==="booked"?"": "inactive"}">${statusLabels[t.status]||safe(t.status)}</span></td><td class="balance-cell ${t.transaction_type==="income"?"positive":"negative"}">${t.transaction_type==="income"?"+":"−"} ${euro(t.amount)}</td><td>${t.status!=="cancelled"?`<button class="table-action" data-edit="${t.id}">Bearbeiten</button><button class="table-action danger-action" data-cancel="${t.id}">Löschen</button>`:"—"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty-state compact-empty"><strong>Keine passenden Buchungen</strong><p>Für die gewählten Filter wurden keine Buchungen gefunden.</p></div>'}
+    </section><p class="dashboard-footer">Nur Buchungen mit dem Status „Gebucht“ fließen in Kontostände und Finanzkennzahlen ein. Nicht stornierte Buchungen können bearbeitet oder nach Bestätigung endgültig gelöscht werden.</p>`;
     content.querySelector("#bookingYear").addEventListener("change",e=>{selectedYearId=e.target.value;render();});
     content.querySelector("#bookingType").addEventListener("change",e=>{activeType=e.target.value;render();});
     content.querySelector("#bookingStatus").addEventListener("change",e=>{activeStatus=e.target.value;render();});
@@ -134,7 +138,7 @@ export async function renderBookings(main,authState,action=null){
       const row=yearRows.find(t=>t.id===b.dataset.cancel);
       if(!row)return;
       pendingCancel=row;
-      main.querySelector("#cancelDraftText").textContent="Der Entwurf „"+row.description+"“ wird als storniert markiert. Er wird nicht gelöscht.";
+      main.querySelector("#cancelDraftText").textContent="Die Buchung „"+row.description+"“ wird endgültig gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.";
       main.querySelector("#cancelDraftError").textContent="";
       main.querySelector("#cancelDraftDialog").showModal();
     }));
@@ -153,7 +157,7 @@ export async function renderBookings(main,authState,action=null){
     if(!year||year.status!=="open"){errorEl.textContent="Das ausgewählte Geschäftsjahr ist nicht geöffnet. Wähle ein offenes Geschäftsjahr.";return;}
     if(values.booking_date<year.start_date||values.booking_date>year.end_date){errorEl.textContent="Das Buchungsdatum muss innerhalb des ausgewählten Geschäftsjahres liegen.";return;}
     if(!data.accounts.some(a=>a.id===values.account_id&&a.is_active)){errorEl.textContent="Das ausgewählte Konto ist nicht aktiv. Bitte wähle ein aktives Konto.";return;}
-    const finalStatus=status==="draft"?"draft":(data.requireSecondApproval?"pending_approval":"booked");
+    const finalStatus=editingId?(editingStatus||"draft"):(status==="draft"?"draft":(data.requireSecondApproval?"pending_approval":"booked"));
     const payload={
       organization_id:authState.organization.id,
       fiscal_year_id:selectedYearId,
@@ -174,8 +178,7 @@ export async function renderBookings(main,authState,action=null){
     let result;
     if(editingId){
       delete payload.organization_id;
-      delete payload.fiscal_year_id;
-      result=await supabase.from("jff_transactions").update(payload).eq("id",editingId).eq("organization_id",authState.organization.id).eq("status","draft");
+      result=await supabase.from("jff_transactions").update(payload).eq("id",editingId).eq("organization_id",authState.organization.id).neq("status","cancelled");
     }else{
       payload.created_by=authState.session.user.id;
       result=await supabase.from("jff_transactions").insert(payload);
@@ -209,9 +212,9 @@ export async function renderBookings(main,authState,action=null){
     event.preventDefault();
     if(!pendingCancel)return;
     const button=event.currentTarget;
-    button.disabled=true;button.textContent="Wird verworfen …";
-    const {error}=await supabase.from("jff_transactions").update({status:"cancelled",cancelled_by:authState.session.user.id,cancelled_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",pendingCancel.id).eq("organization_id",authState.organization.id).eq("status","draft");
-    button.disabled=false;button.textContent="Entwurf verwerfen";
+    button.disabled=true;button.textContent="Wird gelöscht …";
+    const {error}=await supabase.from("jff_transactions").delete().eq("id",pendingCancel.id).eq("organization_id",authState.organization.id).neq("status","cancelled");
+    button.disabled=false;button.textContent="Endgültig löschen";
     if(error){main.querySelector("#cancelDraftError").textContent=error.message;return;}
     pendingCancel=null;
     main.querySelector("#cancelDraftDialog").close();
