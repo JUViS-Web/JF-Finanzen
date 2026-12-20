@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
-// Supabase derives the same localStorage key used by JF Manager from the
-// shared project URL. No PIN or password is copied into JF Finanzen.
+// Verwendet dieselbe Supabase-Sitzung und dieselbe serverseitige PIN-Prüfung
+// wie JF Manager. Der PIN wird weder gespeichert noch clientseitig geprüft.
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
@@ -35,12 +35,44 @@ async function loadIdentity() {
   if (membershipError) throw membershipError;
   if (!membership) return { status: "no_membership", profile };
 
-  // Organization names are exposed only through a server-side, role-checked RPC.
   const { data: organization, error: organizationError } = await supabase.rpc("jff_get_organization_context");
   if (organizationError) throw organizationError;
   if (!organization?.id) return { status: "organization_inactive", profile };
 
   return { status: "authorized", session, profile, organization };
+}
+
+export async function loginWithPin(pin) {
+  const cleanPin = String(pin || "");
+  if (!/^[\p{L}\p{N}]{4,12}$/u.test(cleanPin)) {
+    return { status: "login_error", message: "Bitte gib deinen gültigen JF-Manager-PIN ein (4–12 Zeichen)." };
+  }
+
+  const { data, error } = await supabase.functions.invoke("jf-manager-pin-auth", {
+    body: { action: "login", pin: cleanPin, organization_slug: "ocholt-howiek" }
+  });
+
+  if (error || !data?.session?.access_token || !data?.session?.refresh_token) {
+    let detail = data?.error || "";
+    if (!detail && error?.context) {
+      try {
+        const response = error.context;
+        const body = typeof response.json === "function" ? await response.clone().json() : null;
+        detail = body?.error || body?.message || "";
+      } catch {}
+    }
+    return { status: "login_error", message: detail || error?.message || "Der PIN ist nicht korrekt oder für JF Manager nicht freigeschaltet." };
+  }
+
+  const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token
+  });
+  if (sessionError || !sessionData.session) {
+    return { status: "login_error", message: "Die Sitzung konnte nicht hergestellt werden: " + (sessionError?.message || "Keine gültige Sitzung erhalten.") };
+  }
+
+  return refreshAuthState();
 }
 
 export async function refreshAuthState() {
