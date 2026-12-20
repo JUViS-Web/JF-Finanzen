@@ -180,6 +180,7 @@ export async function renderDonations(main,authState){
     if(!money&&!String(values.in_kind_description||"").trim()){errorEl.textContent="Bitte beschreibe die Sachspende.";return;}
     const year=currentYear();
     if(!year||values.donation_date<year.start_date||values.donation_date>year.end_date){errorEl.textContent="Das Spendendatum muss innerhalb des ausgewählten Geschäftsjahres liegen.";return;}
+    if(year.status!=="open"){errorEl.textContent="Das ausgewählte Geschäftsjahr ist abgeschlossen. Spenden können darin nicht mehr geändert oder neu erfasst werden.";return;}
     const linked=money?data.transactions.find(t=>t.id===values.transaction_id):null;
     if(values.transaction_id&&!linked){errorEl.textContent="Die ausgewählte Buchung ist keine gültige Einnahmenbuchung.";return;}
     const payload={
