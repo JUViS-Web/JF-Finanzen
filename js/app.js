@@ -95,6 +95,7 @@ function showAuthorized(state) {
   });
   document.querySelector("#themeToggle").onclick=()=>document.body.classList.toggle("dark");
   wireActions();
+  void showPage("dashboard");
 }
 
 document.querySelector("#logoutButton").addEventListener("click",()=>document.querySelector("#logoutDialog").showModal());
