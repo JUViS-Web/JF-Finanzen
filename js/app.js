@@ -1,4 +1,4 @@
-import { authReady, refreshAuthState, supabase } from "./auth.js";
+import { authReady, loginWithPin, refreshAuthState, supabase } from "./auth.js";
 import { renderAccounts } from "./modules/accounts.js";
 
 const navButtons = [...document.querySelectorAll("[data-page]")];
@@ -11,7 +11,7 @@ function showAuthGate(state) {
   document.body.classList.add("auth-mode");
   document.querySelector("#logoutButton").hidden = true;
   const messages = {
-    signed_out: "Du bist noch nicht angemeldet. Die Anmeldung und PIN-Prüfung erfolgen zentral über JF Manager.",
+    signed_out: "Melde dich direkt mit deinem persönlichen JF-Manager-PIN an.",
     inactive: "Dein JF-Manager-Konto ist nicht aktiv. Bitte wende dich an die zuständige Administration.",
     forbidden: "Deine JF-Manager-Rolle ist für JF Finanzen nicht freigeschaltet. Zugriff haben nur Admin, Jugendfeuerwehrwart und stellvertretender Jugendfeuerwehrwart.",
     no_organization: "Deinem Profil ist aktuell keine Jugendfeuerwehr zugeordnet.",
@@ -19,10 +19,36 @@ function showAuthGate(state) {
     organization_inactive: "Die zugeordnete Jugendfeuerwehr ist derzeit nicht aktiv.",
     error: "Die Anmeldung konnte nicht geprüft werden. Bitte versuche es erneut."
   };
-  main.innerHTML = `<section class="login-panel"><div class="login-mark">JF</div><p class="eyebrow">SICHERER ZUGANG</p><h1>Bei JF Finanzen anmelden</h1><p class="login-description">${messages[state.status] || messages.error}</p><a class="primary-button login-link" href="${managerUrl}">JF Manager öffnen</a><button class="secondary-button" id="checkLogin">Anmeldung erneut prüfen</button><p class="login-hint">Deine Anmeldung wird über JF Manager verwaltet. JF Finanzen speichert weder deine PIN noch ein separates Passwort.</p></section>`;
+  const description = state.status === "login_error" ? state.message : (messages[state.status] || messages.error);
+  main.innerHTML = `<section class="login-panel"><div class="login-mark">JF</div><p class="eyebrow">SICHERER ZUGANG</p><h1>Bei JF Finanzen anmelden</h1><p class="login-description">${description}</p>
+    <form id="pinLoginForm" class="pin-login-form">
+      <label for="financePin">Persönlicher JF-Manager-PIN</label>
+      <input id="financePin" name="pin" type="password" minlength="4" maxlength="12" autocomplete="current-password" autocapitalize="off" spellcheck="false" required placeholder="PIN eingeben">
+      <button class="primary-button login-link" id="pinLoginSubmit" type="submit">Anmelden</button>
+    </form>
+    <button class="secondary-button" id="checkLogin" type="button">Vorhandene Sitzung prüfen</button>
+    <p class="login-hint">Es gilt derselbe persönliche PIN wie bei JF Manager. JF Finanzen speichert deinen PIN nicht.</p></section>`;
   navButtons.forEach(button => button.disabled = true);
   document.querySelector(".topbar-meta span:last-of-type").textContent = "Nicht angemeldet";
   document.querySelector(".connection-dot").style.background = "#c08a36";
+
+  main.querySelector("#pinLoginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const input = main.querySelector("#financePin");
+    const button = main.querySelector("#pinLoginSubmit");
+    button.disabled = true;
+    button.textContent = "PIN wird geprüft …";
+    const result = await loginWithPin(input.value);
+    input.value = "";
+    if (result.status !== "authorized") {
+      const descriptionNode = main.querySelector(".login-description");
+      if (descriptionNode) descriptionNode.textContent = result.message || messages[result.status] || messages.error;
+      button.disabled = false;
+      button.textContent = "Erneut versuchen";
+      input.focus();
+    }
+  });
+
   main.querySelector("#checkLogin").addEventListener("click", async event => {
     const button = event.currentTarget;
     button.disabled = true;
@@ -30,13 +56,12 @@ function showAuthGate(state) {
     const nextState = await refreshAuthState();
     if (nextState.status !== "authorized") {
       button.disabled = false;
-      button.textContent = "Anmeldung erneut prüfen";
-      const description = main.querySelector(".login-description");
-      if (description) description.textContent = messages[nextState.status] || messages.error;
+      button.textContent = "Vorhandene Sitzung prüfen";
+      const descriptionNode = main.querySelector(".login-description");
+      if (descriptionNode) descriptionNode.textContent = messages[nextState.status] || messages.error;
     }
   });
 }
-
 async function showPage(page){
   navButtons.forEach(button=>button.classList.toggle("active",button.dataset.page===page));
   if(page==="accounts"){ await renderAccounts(main, window.JFF_AUTH_STATE); return; }
