@@ -56,6 +56,8 @@ export async function renderReports(main,authState){
 
   function render(){
     const s=calculate(),maxMonth=Math.max(1,...s.monthly.flatMap(m=>[m.income,m.expense]));
+    const selectedFiscal=data.years.find(y=>y.id===filters.year);
+    const showBudget=!!selectedFiscal&&filters.start===selectedFiscal.start_date&&filters.end===selectedFiscal.end_date;
     const yearOptions=data.years.map(y=>`<option value="${y.id}" ${filters.year===y.id?"selected":""}>${safe(y.name)}</option>`).join("");
     const categories=data.categories.map(c=>`<option value="${c.id}" ${filters.category===c.id?"selected":""}>${safe(c.name)} · ${c.direction==="income"?"Einnahme":"Ausgabe"}</option>`).join("");
     content.innerHTML=`
@@ -78,7 +80,7 @@ export async function renderReports(main,authState){
       </section>
       <div class="report-two-columns">
         <section class="panel"><div class="panel-heading"><div><h2>Kategorien</h2><p class="muted">Aufteilung nach Einnahmen und Ausgaben</p></div></div>
-          ${s.categories.length?`<div class="table-wrap"><table class="data-table report-table"><thead><tr><th>Kategorie</th><th>Einnahmen</th><th>Ausgaben</th><th>Saldo</th><th>Buchungen</th></tr></thead><tbody>${s.categories.map(c=>`<tr><td>${safe(c.name)}</td><td class="positive">${euro(c.income)}</td><td class="negative">${euro(c.expense)}</td><td>${euro(c.income-c.expense)}</td><td>${c.count}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty-state compact-empty"><strong>Keine Kategorien im Zeitraum</strong></div>'}
+          ${s.categories.length?`<div class="table-wrap"><table class="data-table report-table"><thead><tr><th>Kategorie</th><th>Einnahmen</th><th>Ausgaben</th><th>Saldo</th>${showBudget?"<th>Budget</th><th>Abweichung</th>":""}<th>Buchungen</th></tr></thead><tbody>${s.categories.map(c=>`<tr><td>${safe(c.name)}</td><td class="positive">${euro(c.income)}</td><td class="negative">${euro(c.expense)}</td><td>${euro(c.income-c.expense)}</td>${showBudget?`<td>${s.plannedByCategory.has(c.id)?euro(s.plannedByCategory.get(c.id)):"—"}</td><td class="${s.plannedByCategory.has(c.id)&&s.plannedByCategory.get(c.id)-c.expense<0?"negative":"positive"}">${s.plannedByCategory.has(c.id)?euro(s.plannedByCategory.get(c.id)-c.expense):"—"}</td>`:""}<td>${c.count}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty-state compact-empty"><strong>Keine Kategorien im Zeitraum</strong></div>'}
         </section>
         <section class="panel"><div class="panel-heading"><div><h2>Kontenvergleich</h2><p class="muted">Buchungsvolumen je Konto</p></div></div>
           ${s.accounts.length?`<div class="table-wrap"><table class="data-table report-table"><thead><tr><th>Konto</th><th>Einnahmen</th><th>Ausgaben</th><th>Saldo</th></tr></thead><tbody>${s.accounts.map(a=>`<tr><td>${safe(a.name)}</td><td class="positive">${euro(a.income)}</td><td class="negative">${euro(a.expense)}</td><td>${euro(a.income-a.expense)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty-state compact-empty"><strong>Keine Kontobewegungen</strong></div>'}
