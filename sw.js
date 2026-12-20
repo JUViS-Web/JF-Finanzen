@@ -1,5 +1,5 @@
-const CACHE_NAME = "jf-finanzen-shell-v18";
-const ASSETS = ["./","./index.html","./css/style.css","./js/app.js","./js/auth.js","./js/config.js","./js/modules/accounts.js","./js/modules/dashboard.js","./js/modules/bookings.js","./js/modules/receipts.js","./js/modules/budgets.js","./js/modules/events.js","./js/modules/donations.js","./js/modules/audits.js","./js/modules/reports.js","./js/modules/settings.js","./manifest.json"];
+const CACHE_NAME = "jf-finanzen-shell-v19";
+const ASSETS = ["./","./index.html","./css/style.css","./js/app.js","./js/auth.js","./js/config.js","./js/modules/accounts.js","./js/modules/dashboard.js","./js/modules/bookings.js","./js/modules/receipts.js","./js/modules/budgets.js","./js/modules/events.js","./js/modules/donations.js","./js/modules/audits.js","./js/modules/reports.js","./js/modules/settings.js","./manifest.json","./assets/jf-finanzen-logo.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
