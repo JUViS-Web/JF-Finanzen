@@ -218,3 +218,51 @@ body.dark .login-mark{background:#58738d}
   body.printing-audit .audit-print-area .audit-print-note{margin-top:20px;font-size:9pt}
   body.printing-audit .audit-print-area .audit-print-signatures{margin-top:35px}
 }
+
+/* Auswertungen */
+.report-heading-actions{display:flex;gap:8px;align-items:center}
+.report-filter-panel{margin-bottom:16px}
+.report-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.report-filter-grid label{display:block;min-width:0;font-size:11px;font-weight:650;color:var(--text)}
+.report-filter-grid input,.report-filter-grid select{display:block;width:100%;margin-top:6px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.report-filter-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.report-filter-actions .muted{margin-left:auto;font-size:10px}
+.report-metrics{margin-bottom:16px}
+.report-month-row{display:grid;grid-template-columns:145px minmax(0,1fr) 125px;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.report-month-row:last-child{border-bottom:0}
+.report-month-label{font-size:12px;font-weight:700;text-transform:capitalize}
+.report-month-label small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:4px}
+.report-month-bars{display:grid;gap:7px;min-width:0}
+.report-bar-line{display:grid;grid-template-columns:64px minmax(40px,1fr) 105px;align-items:center;gap:8px;font-size:10px}
+.report-bar-line>span{color:var(--muted)}
+.report-bar-line>strong{text-align:right;font-size:10px;font-variant-numeric:tabular-nums}
+.report-bar-track{height:8px;background:var(--surface-2);border-radius:10px;overflow:hidden}
+.report-bar-track i{display:block;height:100%;min-width:0;border-radius:10px}
+.report-bar-track .income-bar{background:#348866}
+.report-bar-track .expense-bar{background:#b85a55}
+.report-month-result{text-align:right;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.report-two-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.report-table{min-width:520px}
+.report-transactions{min-width:900px}
+.report-transactions td:nth-child(2){min-width:190px;white-space:normal}
+.report-print-area{display:none}
+@media(max-width:850px){.report-filter-grid{grid-template-columns:1fr 1fr}.report-two-columns{grid-template-columns:1fr}}
+@media(max-width:650px){.report-heading-actions{width:100%}.report-heading-actions button{flex:1}.report-month-row{grid-template-columns:1fr;gap:8px}.report-month-result{text-align:left}.report-filter-grid{grid-template-columns:1fr}.report-filter-actions{align-items:stretch;flex-direction:column}.report-filter-actions .muted{margin-left:0}}
+@media print{
+  body.printing-report *{visibility:hidden!important}
+  body.printing-report .report-print-area,body.printing-report .report-print-area *{visibility:visible!important}
+  body.printing-report .report-print-area{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;padding:20px;color:#000!important;background:#fff!important;font:9pt Arial,sans-serif}
+  body.printing-report .report-print-area h1{font-size:20pt;margin:0 0 10px}
+  body.printing-report .report-print-area h2{font-size:13pt;margin:20px 0 8px;page-break-after:avoid}
+  body.printing-report .report-print-area p{margin:7px 0;line-height:1.45}
+  body.printing-report .report-print-area table{width:100%;border-collapse:collapse;margin:10px 0 18px;page-break-inside:auto}
+  body.printing-report .report-print-area tr{page-break-inside:avoid}
+  body.printing-report .report-print-area th,body.printing-report .report-print-area td{border:1px solid #888;padding:5px;text-align:left;font-size:8pt}
+  body.printing-report .report-print-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+  body.printing-report .report-print-kpis>div{border:1px solid #aaa;padding:8px}
+  body.printing-report .report-print-kpis span,body.printing-report .report-print-kpis strong{display:block}
+  body.printing-report .report-print-kpis span{font-size:8pt;color:#444;margin-bottom:5px}
+  body.printing-report .report-print-kpis strong{font-size:12pt}
+  body.printing-report .report-print-area .report-print-note{margin-top:20px;font-size:8pt}
+  body.printing-report .audit-print-area,body.printing-report .donation-print-area,body.printing-report .event-print-only{display:none!important}
+}
