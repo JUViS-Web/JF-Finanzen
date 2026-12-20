@@ -21,6 +21,7 @@ export async function renderReceipts(main, authState) {
       <form id="receiptUploadForm" class="receipt-upload-form">
         <label class="receipt-file-label">Datei auswählen<input id="receiptFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required></label>
         <label>Beschreibung (optional)<input id="receiptDescription" type="text" maxlength="240" placeholder="z. B. Rechnung Getränke für Zeltlager"></label>
+        <label>Veranstaltung zuordnen (optional)<select id="receiptEvent"><option value="">Keine Veranstaltung</option></select></label>
         <label>Buchung zuordnen (optional)<select id="receiptTransaction"><option value="">Noch keiner Buchung zuordnen</option></select></label>
         <div class="receipt-upload-actions"><p class="form-error" id="receiptUploadError" role="alert"></p><button class="primary-button" id="receiptUploadButton" type="submit">Beleg hochladen</button></div>
       </form>
@@ -36,26 +37,32 @@ export async function renderReceipts(main, authState) {
   const fileInput=main.querySelector("#receiptFile");
   const descriptionInput=main.querySelector("#receiptDescription");
   const transactionSelect=main.querySelector("#receiptTransaction");
+  const eventSelect=main.querySelector("#receiptEvent");
   const uploadButton=main.querySelector("#receiptUploadButton");
   const uploadError=main.querySelector("#receiptUploadError");
   const list=main.querySelector("#receiptList");
   const search=main.querySelector("#receiptSearch");
   let documents=[];
   let transactions=[];
+  let events=[];
   let searchTerm="";
   let pendingDelete=null;
   const deleteDialog=main.querySelector("#receiptDeleteDialog");
   const feedback=main.querySelector("#receiptFeedback");
 
   async function load(){
-    const [docsResult,txResult]=await Promise.all([
+    const [docsResult,txResult,eventResult]=await Promise.all([
       supabase.from("jff_documents").select("id,transaction_id,file_name,mime_type,storage_path,file_size_bytes,description,uploaded_by,uploaded_at").eq("organization_id",orgId).order("uploaded_at",{ascending:false}),
-      supabase.from("jff_transactions").select("id,booking_date,description,amount,transaction_type,status,receipt_number").eq("organization_id",orgId).order("booking_date",{ascending:false}).limit(300)
+      supabase.from("jff_transactions").select("id,event_id,booking_date,description,amount,transaction_type,status,receipt_number").eq("organization_id",orgId).order("booking_date",{ascending:false}).limit(300),
+      supabase.from("jff_events").select("id,name").eq("organization_id",orgId).order("start_date",{ascending:false})
     ]);
     if(docsResult.error)throw docsResult.error;
     if(txResult.error)throw txResult.error;
+    if(eventResult.error)throw eventResult.error;
     documents=docsResult.data||[];
     transactions=txResult.data||[];
+    events=eventResult.data||[];
+    eventSelect.innerHTML='<option value="">Keine Veranstaltung</option>'+events.map(e=>`<option value="${e.id}">${safe(e.name)}</option>`).join("");
     transactionSelect.innerHTML='<option value="">Noch keiner Buchung zuordnen</option>'+transactions.map(t=>`<option value="${t.id}">${safe(t.booking_date)} · ${safe(t.description)} · ${Number(t.amount).toLocaleString("de-DE",{style:"currency",currency:"EUR"})} · ${t.status==="booked"?"Gebucht":t.status==="draft"?"Entwurf":t.status==="pending_approval"?"Freigabe offen":"Storniert"}</option>`).join("");
     renderList();
   }
@@ -91,6 +98,7 @@ export async function renderReceipts(main, authState) {
     const metadata={
       organization_id:orgId,
       transaction_id:transactionSelect.value||null,
+      event_id:eventSelect.value||transactions.find(t=>t.id===transactionSelect.value)?.event_id||null,
       file_name:file.name,
       mime_type:file.type,
       storage_path:path,
