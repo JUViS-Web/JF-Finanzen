@@ -122,17 +122,17 @@ export async function renderBudgets(main,authState){
     }else{
       itemForm.reset();
       itemForm.elements.category_id.innerHTML=options.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join("");
-      if(!options.length){alert("Für diesen Bereich gibt es noch keine aktive Kategorie. Bitte lege zuerst eine Kategorie an.");activeTab="categories";render();return;}
+      if(!options.length){itemDialog.close();activeTab="categories";render();openCategory(null,wantedDirection);return;}
       itemForm.elements.category_id.value=options[0].id;
     }
     main.querySelector("#budgetItemTitle").textContent=row?"Budgetposition bearbeiten":"Budgetposition hinzufügen";
     main.querySelector("#budgetItemError").textContent="";
     itemDialog.showModal();
   }
-  function openCategory(row=null){
+  function openCategory(row=null,direction="expense"){
     editingCategoryId=row?.id||null;
     categoryForm.reset();
-    if(row){categoryForm.elements.name.value=row.name;categoryForm.elements.direction.value=row.direction;}
+    if(row){categoryForm.elements.name.value=row.name;categoryForm.elements.direction.value=row.direction;}else{categoryForm.elements.direction.value=direction;}
     main.querySelector("#budgetCategoryTitle").textContent=row?"Kategorie bearbeiten":"Neue Kategorie";
     main.querySelector("#budgetCategoryError").textContent="";
     categoryDialog.showModal();
