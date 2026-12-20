@@ -29,7 +29,7 @@ function showAuthGate(state) {
     error: "Die Anmeldung konnte nicht geprüft werden. Bitte versuche es erneut."
   };
   const description = state.status === "login_error" ? state.message : (messages[state.status] || messages.error);
-  main.innerHTML = `<section class="login-panel"><div class="login-mark">JF</div><p class="eyebrow">SICHERER ZUGANG</p><h1>Bei JF Finanzen anmelden</h1><p class="login-description">${description}</p>
+  main.innerHTML = `<section class="login-panel"><img class="login-brand-logo" src="./assets/jf-finanzen-logo.svg" alt="JF Finanzen"><p class="eyebrow">SICHERER ZUGANG</p><h1>Bei JF Finanzen anmelden</h1><p class="login-description">${description}</p>
     <form id="pinLoginForm" class="pin-login-form">
       <label for="financePin">Persönlicher JF-Manager-PIN</label>
       <input id="financePin" name="pin" type="password" minlength="4" maxlength="12" autocomplete="current-password" autocapitalize="off" spellcheck="false" required placeholder="PIN eingeben">
