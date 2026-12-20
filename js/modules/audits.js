@@ -80,7 +80,7 @@ export async function renderAudits(main,authState){
     const [accounts,years,audits,transactions,transfers,documents]=await Promise.all([
       supabase.from("jff_accounts").select("id,name,account_type,opening_balance,opening_balance_date,is_active").eq("organization_id",orgId).order("name"),
       supabase.from("jff_fiscal_years").select("id,name,start_date,end_date,status,is_default").eq("organization_id",orgId).order("start_date",{ascending:false}),
-      supabase.from("jff_audits").select("id,account_id,account_name_snapshot,period_start,period_end,auditor_names,book_balance,counted_balance,difference_amount,income_total,expense_total,transaction_count,receipt_count,unreceipted_count,findings,comments,recommendations,confirmed_at,confirmed_by,created_at").eq("organization_id",orgId).order("created_at",{ascending:false}),
+      supabase.from("jff_audits").select("id,account_id,account_name_snapshot,period_start,period_end,auditor_names,book_balance,counted_balance,difference_amount,income_total,expense_total,transaction_count,receipt_count,unreceipted_count,transaction_snapshot,findings,comments,recommendations,confirmed_at,confirmed_by,created_at").eq("organization_id",orgId).order("created_at",{ascending:false}),
       supabase.from("jff_transactions").select("id,account_id,transaction_type,status,booking_date,amount,description,receipt_number").eq("organization_id",orgId).eq("status","booked").order("booking_date"),
       supabase.from("jff_transfers").select("from_account_id,to_account_id,amount,transfer_date").eq("organization_id",orgId).order("transfer_date"),
       supabase.from("jff_documents").select("id,transaction_id,file_name,description").eq("organization_id",orgId)
@@ -166,6 +166,7 @@ export async function renderAudits(main,authState){
       income_total:snapshot.income,
       expense_total:snapshot.expenses,
       transaction_count:snapshot.transactionCount,
+      transaction_snapshot:snapshot.transactions.map(t=>{const docs=data.documents.filter(d=>d.transaction_id===t.id);return {transaction_id:t.id,booking_date:t.booking_date,transaction_type:t.transaction_type,description:t.description,amount:t.amount,receipt_number:t.receipt_number,document_names:docs.map(d=>d.file_name),has_receipt:docs.length>0||!!t.receipt_number};}),
       receipt_count:snapshot.receiptCount,
       unreceipted_count:snapshot.unreceiptedCount,
       findings:values.findings.trim()||null,
